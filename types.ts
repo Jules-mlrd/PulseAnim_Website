@@ -1,9 +1,9 @@
+
 export enum VisualMode {
-  LING = 'LING',
-  RUPTURE = 'RUPTURE',
-  VEO = 'VEO',
   CELLULAR = 'CELLULAR',
+  RUPTURE = 'RUPTURE',
   TRAVEL = 'TRAVEL',
+  LING = 'LING',
   GEOMETRY = 'GEOMETRY'
 }
 
@@ -32,15 +32,16 @@ export interface AudioData {
 }
 
 export const DEFAULT_CONFIG: VisualConfig = {
-  mode: VisualMode.LING,
+  mode: VisualMode.CELLULAR,
   viewMode: '3D',
-  primaryColor: '#e0f7fa',
-  secondaryColor: '#64b5f6',
+  primaryColor: '#ccff90', // Light Green for Cellular default
+  secondaryColor: '#00bcd4', // Cyan
   backgroundColor: '#000000',
-  bloomIntensity: 2.0,
+  bloomIntensity: 1.5,
   particleSpeed: 1.0,
   distortion: 1.0,
   complexity: 1.0,
   scale: 1.0,
-  description: "Mode Ling: Esprit éthéré et nuageux"
+  description: "Mode Cellulaire: Organique et vivant",
+  videoUrl: undefined
 };

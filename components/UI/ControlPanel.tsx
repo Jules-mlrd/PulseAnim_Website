@@ -1,8 +1,7 @@
 
 import React, { useState, useEffect } from 'react';
 import { VisualConfig, AudioData, VisualMode } from '../../types';
-import { Upload, Play, Pause, Activity, Sliders, Layout, Video, Key, Volume2, Zap, Maximize2, Sun, Box, Square, ChevronLeft, ChevronRight, X, Grid, ZoomIn, Home, LogOut } from 'lucide-react';
-import { generateVeoVideo } from '../../services/geminiService';
+import { Upload, Play, Pause, Activity, Sliders, Layout, Volume2, Zap, Maximize2, Sun, Box, Square, X, Grid, ZoomIn, LogOut } from 'lucide-react';
 
 interface ControlPanelProps {
   config: VisualConfig;
@@ -16,7 +15,7 @@ interface ControlPanelProps {
   onBackToHome: () => void;
 }
 
-type Tab = 'MAIN' | 'AUDIO' | 'TWEAK' | 'VEO';
+type Tab = 'MAIN' | 'AUDIO' | 'TWEAK';
 
 // Composant Slider Optimisé pour la fluidité
 const SmoothRangeControl = ({ label, icon: Icon, value, min, max, step, onChange, colorClass = 'cyan' }: any) => {
@@ -83,63 +82,14 @@ export const ControlPanel: React.FC<ControlPanelProps> = ({
 }) => {
   const [isOpen, setIsOpen] = useState(true);
   const [activeTab, setActiveTab] = useState<Tab>('MAIN');
-  
-  const [veoImage, setVeoImage] = useState<File | null>(null);
-  const [veoPrompt, setVeoPrompt] = useState('');
-  const [isGeneratingVeo, setIsGeneratingVeo] = useState(false);
-  const [hasApiKey, setHasApiKey] = useState(false);
-
-  useEffect(() => {
-    const checkKey = async () => {
-      if ((window as any).aistudio && (window as any).aistudio.hasSelectedApiKey) {
-        const hasKey = await (window as any).aistudio.hasSelectedApiKey();
-        setHasApiKey(hasKey);
-      } else {
-        setHasApiKey(true); 
-      }
-    };
-    checkKey();
-  }, []);
-
-  const handleSelectKey = async () => {
-    if ((window as any).aistudio && (window as any).aistudio.openSelectKey) {
-      await (window as any).aistudio.openSelectKey();
-      setHasApiKey(true);
-    }
-  };
-
-  const handleVeoGenerate = async () => {
-    if (!veoImage) return;
-    
-    if (!hasApiKey) {
-        await handleSelectKey();
-    }
-    
-    setIsGeneratingVeo(true);
-    try {
-      const url = await generateVeoVideo(veoImage, veoPrompt);
-      if (url) {
-        onConfigChange('videoUrl', url);
-        onConfigChange('mode', VisualMode.VEO);
-      }
-    } catch (error) {
-      console.error("Failed to generate Veo video", error);
-      if ((error as Error).message.includes('Requested entity was not found') || (error as Error).message.includes('403')) {
-          setHasApiKey(false);
-      }
-    } finally {
-      setIsGeneratingVeo(false);
-    }
-  };
 
   const getThemeColor = () => {
     switch (config.mode) {
-        case VisualMode.LING: return 'cyan';
-        case VisualMode.RUPTURE: return 'purple';
         case VisualMode.CELLULAR: return 'yellow';
+        case VisualMode.RUPTURE: return 'purple';
         case VisualMode.TRAVEL: return 'orange';
+        case VisualMode.LING: return 'cyan';
         case VisualMode.GEOMETRY: return 'rose';
-        case VisualMode.VEO: return 'green';
         default: return 'gray';
     }
   };
@@ -163,7 +113,7 @@ export const ControlPanel: React.FC<ControlPanelProps> = ({
         <div className="h-20 shrink-0 flex items-center px-6 border-b border-white/10 bg-gradient-to-r from-black to-transparent">
           <div>
             <h1 className="text-2xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-white to-gray-500 tracking-tighter">
-              VibeSync
+              PulseAnim
             </h1>
             <div className="flex items-center gap-2 mt-1">
               <div className={`w-2 h-2 rounded-full bg-${colorClass}-500 animate-pulse`} />
@@ -180,7 +130,6 @@ export const ControlPanel: React.FC<ControlPanelProps> = ({
              { id: 'MAIN', label: 'Général', icon: Layout },
              { id: 'AUDIO', label: 'Audio', icon: Activity },
              { id: 'TWEAK', label: 'Réglages', icon: Sliders },
-             { id: 'VEO', label: 'Veo', icon: Video },
            ].map((tab) => (
              <button
                key={tab.id}
@@ -204,14 +153,6 @@ export const ControlPanel: React.FC<ControlPanelProps> = ({
             <div className="space-y-6 animate-in fade-in slide-in-from-right-4 duration-300">
               <div className="p-1 bg-gray-900/50 rounded-xl flex gap-1 border border-white/5">
                 <button
-                  onClick={() => onConfigChange('viewMode', '3D')}
-                  className={`flex-1 py-2 rounded-lg flex items-center justify-center gap-2 text-xs font-bold transition-all ${
-                    config.viewMode === '3D' ? `bg-gray-700 text-white shadow-lg` : 'text-gray-500 hover:text-gray-300'
-                  }`}
-                >
-                  <Box size={14} /> 3D
-                </button>
-                <button
                   onClick={() => onConfigChange('viewMode', '2D')}
                   className={`flex-1 py-2 rounded-lg flex items-center justify-center gap-2 text-xs font-bold transition-all ${
                     config.viewMode === '2D' ? `bg-gray-700 text-white shadow-lg` : 'text-gray-500 hover:text-gray-300'
@@ -219,18 +160,25 @@ export const ControlPanel: React.FC<ControlPanelProps> = ({
                 >
                   <Square size={14} /> 2D
                 </button>
+                <button
+                  onClick={() => onConfigChange('viewMode', '3D')}
+                  className={`flex-1 py-2 rounded-lg flex items-center justify-center gap-2 text-xs font-bold transition-all ${
+                    config.viewMode === '3D' ? `bg-gray-700 text-white shadow-lg` : 'text-gray-500 hover:text-gray-300'
+                  }`}
+                >
+                  <Box size={14} /> 3D
+                </button>
               </div>
 
               <div className="space-y-3">
                 <label className="text-xs font-bold text-gray-500 uppercase tracking-widest">Thèmes Visuels</label>
                 <div className="grid grid-cols-1 gap-3">
                   {[
-                    { mode: VisualMode.LING, label: 'Esprit (Ling)', desc: 'Particules éthérées', color: 'cyan' },
-                    { mode: VisualMode.RUPTURE, label: 'Rupture', desc: 'Fractal & Chaos', color: 'purple' },
                     { mode: VisualMode.CELLULAR, label: 'Cellulaire', desc: 'Organique & Vivant', color: 'yellow' },
+                    { mode: VisualMode.RUPTURE, label: 'Rupture', desc: 'Fractal & Chaos', color: 'purple' },
                     { mode: VisualMode.TRAVEL, label: 'Voyage', desc: 'Immersion Abstraite', color: 'orange' },
+                    { mode: VisualMode.LING, label: 'Esprit (Ling)', desc: 'Particules éthérées', color: 'cyan' },
                     { mode: VisualMode.GEOMETRY, label: 'Géométrie', desc: 'Art Basquiat / p5.js', color: 'rose' },
-                    { mode: VisualMode.VEO, label: 'Veo Généré', desc: 'Vidéo IA', color: 'green' }
                   ].map((theme) => (
                     <button
                       key={theme.mode}
@@ -349,16 +297,14 @@ export const ControlPanel: React.FC<ControlPanelProps> = ({
                     colorClass={colorClass}
                 />
                 
-                {config.mode !== VisualMode.VEO && (
-                    <SmoothRangeControl 
-                        label="Vitesse Animation" 
-                        icon={Maximize2} 
-                        value={config.particleSpeed} 
-                        min={0.0} max={5} step={0.1} 
-                        onChange={(v: number) => onConfigChange('particleSpeed', v)}
-                        colorClass={colorClass}
-                    />
-                )}
+                <SmoothRangeControl 
+                    label="Vitesse Animation" 
+                    icon={Maximize2} 
+                    value={config.particleSpeed} 
+                    min={0.0} max={5} step={0.1} 
+                    onChange={(v: number) => onConfigChange('particleSpeed', v)}
+                    colorClass={colorClass}
+                />
               </div>
 
               <div className="space-y-4">
@@ -379,77 +325,6 @@ export const ControlPanel: React.FC<ControlPanelProps> = ({
                     <ColorControl label="Fond" value={config.backgroundColor} onChange={(v: string) => onConfigChange('backgroundColor', v)} />
                  </div>
               </div>
-            </div>
-          )}
-
-          {activeTab === 'VEO' && (
-            <div className="space-y-6 animate-in fade-in slide-in-from-right-4 duration-300">
-                <div className="p-4 bg-green-900/20 rounded-2xl border border-green-500/20">
-                    <h2 className="text-sm font-bold text-green-400 uppercase tracking-widest flex items-center gap-2 mb-4">
-                      <Video size={16} /> Générateur Vidéo
-                    </h2>
-                    <div className="space-y-4">
-                        {!hasApiKey ? (
-                            <div className="p-4 bg-red-500/10 border border-red-500/50 rounded-xl text-center">
-                                <p className="text-xs text-red-200 mb-3">L'API Gemini est requise pour générer des vidéos.</p>
-                                <button 
-                                    onClick={handleSelectKey}
-                                    className="w-full py-3 bg-red-500/20 hover:bg-red-500/30 text-red-200 text-xs font-bold rounded-lg flex items-center justify-center gap-2 transition-colors"
-                                >
-                                    <Key size={14} /> Connecter Gemini
-                                </button>
-                            </div>
-                        ) : (
-                            <>
-                                <div className="relative group">
-                                    <input 
-                                        type="file" 
-                                        accept="image/*" 
-                                        className="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10"
-                                        onChange={(e) => e.target.files?.[0] && setVeoImage(e.target.files[0])}
-                                    />
-                                    <div className={`border-2 border-dashed rounded-xl p-6 text-center transition-colors ${veoImage ? 'border-green-500/50 bg-green-500/10' : 'border-white/10 hover:border-white/30 bg-black/20'}`}>
-                                        {veoImage ? (
-                                            <div className="flex flex-col items-center gap-2">
-                                                <img src={URL.createObjectURL(veoImage)} className="w-16 h-16 object-cover rounded-lg shadow-lg" alt="preview" />
-                                                <span className="text-xs text-green-300 font-medium truncate max-w-full">{veoImage.name}</span>
-                                            </div>
-                                        ) : (
-                                            <div className="flex flex-col items-center gap-2">
-                                                <Upload size={20} className="text-gray-400" />
-                                                <span className="text-[10px] text-gray-500 uppercase font-bold">Glisser ou cliquer pour Uploader</span>
-                                            </div>
-                                        )}
-                                    </div>
-                                </div>
-
-                                <textarea
-                                    value={veoPrompt}
-                                    onChange={(e) => setVeoPrompt(e.target.value)}
-                                    placeholder="Décrivez l'animation souhaitée..."
-                                    className="w-full h-24 bg-black/40 border border-white/10 rounded-xl p-3 text-xs text-white focus:border-green-500/50 outline-none resize-none"
-                                />
-
-                                <button 
-                                    onClick={handleVeoGenerate}
-                                    disabled={isGeneratingVeo || !veoImage}
-                                    className="w-full py-3 bg-green-600 hover:bg-green-500 disabled:opacity-50 disabled:cursor-not-allowed text-white text-xs font-bold rounded-xl transition-colors flex items-center justify-center gap-2 shadow-lg shadow-green-900/20"
-                                >
-                                    {isGeneratingVeo ? (
-                                        <>
-                                            <div className="animate-spin h-3 w-3 border-2 border-white border-t-transparent rounded-full" />
-                                            Génération en cours...
-                                        </>
-                                    ) : (
-                                        <>
-                                            <Zap size={14} /> Générer la Vidéo
-                                        </>
-                                    )}
-                                </button>
-                            </>
-                        )}
-                    </div>
-                </div>
             </div>
           )}
           

@@ -1,6 +1,8 @@
+
 import React, { useEffect, useRef, useState, ReactNode } from 'react';
-import { ArrowRight, Music, Box, Monitor, Code, Sparkles, ChevronDown, Linkedin, ExternalLink } from 'lucide-react';
+import { ArrowRight, Music, Box, Monitor, Code, Sparkles, ChevronDown, Linkedin, ExternalLink, MousePointer2 } from 'lucide-react';
 import ColorBends from './ColorBends';
+import GlitchText from './GlitchText';
 
 interface LandingPageProps {
   onEnter: () => void;
@@ -43,234 +45,295 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onEnter }) => {
     <div className="absolute inset-0 z-50 bg-black text-white overflow-y-auto overflow-x-hidden font-sans selection:bg-cyan-500 selection:text-black scroll-smooth custom-scrollbar">
       
       {/* Backgrounds */}
-      <div className="fixed inset-0 z-0 opacity-30 pointer-events-none">
+      <div className="fixed inset-0 z-0 opacity-40 pointer-events-none">
           <ColorBends 
-             colors={['#000000', '#0a0a0a', '#1a237e', '#000000']} 
+             colors={['#000000', '#1a1a1a', '#0f172a', '#000000']} 
              speed={0.02}
-             warpStrength={0.2}
+             warpStrength={0.5}
           />
       </div>
-      <div className="fixed inset-0 z-0 opacity-20 pointer-events-none bg-[url('https://grainy-gradients.vercel.app/noise.svg')] brightness-100 contrast-150"></div>
+      <div className="fixed inset-0 z-0 opacity-30 pointer-events-none bg-[url('https://grainy-gradients.vercel.app/noise.svg')] brightness-100 contrast-150 mix-blend-overlay"></div>
 
       {/* --- HEADER --- */}
       <header className="fixed top-0 left-0 w-full p-6 md:px-12 flex justify-between items-center z-50 mix-blend-difference">
-         <div className="flex flex-col">
-             <h2 className="text-sm font-bold tracking-[0.3em] uppercase text-white">JULES MILARD</h2>
-             <span className="text-[9px] text-gray-400 font-mono">PORTFOLIO 2025</span>
+         <div className="flex flex-col group cursor-pointer">
+             <h2 className="text-sm font-black tracking-[0.3em] uppercase text-white group-hover:text-cyan-400 transition-colors">JULES MILARD</h2>
+             <span className="text-[9px] text-gray-400 font-mono tracking-widest">PORTFOLIO 2025 • DIGITAL ENGINEER</span>
          </div>
-         <button onClick={onEnter} className="hidden md:flex items-center gap-2 text-xs font-bold hover:text-cyan-400 transition-colors uppercase tracking-widest border-b border-transparent hover:border-cyan-400 pb-1">
+         <button onClick={onEnter} className="hidden md:flex items-center gap-2 text-xs font-bold hover:text-cyan-400 transition-colors uppercase tracking-widest border border-white/10 hover:border-cyan-400 px-4 py-2 rounded-full backdrop-blur-md bg-black/20">
              Accès Portfolio <ArrowRight size={14} />
          </button>
       </header>
 
-      {/* --- SECTION 1: HERO --- */}
-      <section className="relative min-h-screen flex flex-col justify-center px-6 md:px-24 pt-20 z-10">
-         <div className="max-w-6xl mx-auto w-full">
+      {/* --- SECTION 1: HERO (ARTISTIC & 3D) --- */}
+      <section className="relative h-screen flex flex-col justify-center items-center overflow-hidden">
+         
+         <div className="relative z-10 text-center px-6 max-w-7xl mx-auto mix-blend-difference">
             <ScrollReveal>
-                <span className="text-cyan-400 font-mono text-xs tracking-widest uppercase mb-4 block">Bienvenue dans mon univers</span>
+                <div className="mb-6 flex items-center justify-center gap-4">
+                    <span className="h-[1px] w-12 bg-cyan-500/50"></span>
+                    <span className="text-cyan-400 font-mono text-xs tracking-[0.5em] uppercase">Creative Technologist</span>
+                    <span className="h-[1px] w-12 bg-cyan-500/50"></span>
+                </div>
             </ScrollReveal>
 
             <ScrollReveal delay={100}>
-                <h1 className="text-[10vw] md:text-[7rem] leading-[0.9] font-black tracking-tighter text-white mb-8">
-                    JULES<br/>
-                    <span className="text-transparent bg-clip-text bg-gradient-to-r from-gray-500 via-white to-gray-500">MILARD</span>
-                </h1>
+                <div className="mb-8 flex flex-col items-center hover:scale-[1.02] transition-transform duration-500 ease-out">
+                    <GlitchText 
+                        speed={0.7} 
+                        enableShadows={true} 
+                        className="text-[12vw] md:text-[9rem] leading-[0.85] font-black tracking-tighter text-white"
+                    >
+                        DIGITAL
+                    </GlitchText>
+                    <GlitchText 
+                        speed={0.7} 
+                        enableShadows={true} 
+                        className="text-[12vw] md:text-[9rem] leading-[0.85] font-black tracking-tighter text-transparent bg-clip-text bg-gradient-to-b from-white via-gray-200 to-gray-600"
+                    >
+                        PORTFOLIO
+                    </GlitchText>
+                </div>
             </ScrollReveal>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-12 mt-8">
-                <ScrollReveal delay={200}>
-                    <h2 className="text-xl md:text-2xl font-light text-gray-200 mb-6 border-l-2 border-cyan-500 pl-6">
-                        Ingénieur & Développeur Digital<br/>
-                        <span className="text-gray-500 italic">Créatif — Technique — Interactif</span>
-                    </h2>
-                    <p className="text-sm md:text-base text-gray-400 font-light leading-relaxed text-justify">
-                        Bonjour et bienvenue dans mon univers. Je m’appelle Jules Milard, étudiant en 4ème année d’ingénierie à l’ESME, spécialisé en transformation digitale, passionné par la conception d’expériences numériques immersives.
-                    </p>
-                    <div className="mt-6">
-                         <a href="https://linkedin.com/in/jules-milard-438524230/" target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 text-sm text-white hover:text-cyan-400 transition-colors underline underline-offset-4">
-                            <Linkedin size={16} /> linkedin.com/in/jules-milard
-                         </a>
-                    </div>
-                </ScrollReveal>
+            <ScrollReveal delay={200}>
+                <p className="text-sm md:text-lg text-gray-300 font-light max-w-2xl mx-auto leading-relaxed tracking-wide backdrop-blur-sm py-4 rounded-xl">
+                   Fusionner l'ingénierie logicielle et l'art génératif pour créer des expériences web immersives et sensorielles.
+                </p>
+            </ScrollReveal>
 
-                <ScrollReveal delay={300}>
-                    <div className="flex flex-col justify-end h-full items-start md:items-end">
-                         <button 
-                            onClick={onEnter}
-                            className="group relative px-8 py-6 bg-white hover:bg-cyan-400 text-black transition-all duration-300 w-full md:w-auto"
-                        >
-                            <div className="flex items-center justify-between gap-8 font-bold tracking-[0.2em] uppercase text-xs">
-                                <span>Explore My Work</span>
-                                <ArrowRight size={16} className="group-hover:translate-x-2 transition-transform" />
-                            </div>
-                        </button>
-                    </div>
-                </ScrollReveal>
-            </div>
+            <ScrollReveal delay={300}>
+                <div className="mt-12 flex flex-col items-center gap-4">
+                     <button 
+                        onClick={onEnter}
+                        className="group relative px-10 py-4 bg-white text-black overflow-hidden rounded-full transition-all hover:scale-105 hover:shadow-[0_0_40px_rgba(255,255,255,0.3)]"
+                    >
+                        <div className="absolute inset-0 w-full h-full bg-cyan-400 translate-y-full group-hover:translate-y-0 transition-transform duration-300 ease-in-out" />
+                        <div className="relative flex items-center gap-3 font-bold tracking-[0.2em] uppercase text-xs group-hover:text-black transition-colors">
+                            <span>Explorer l'Expérience</span>
+                            <ArrowRight size={14} className="group-hover:translate-x-1 transition-transform" />
+                        </div>
+                    </button>
+                    <span className="text-[10px] text-gray-500 font-mono uppercase animate-pulse">Scroll pour découvrir</span>
+                </div>
+            </ScrollReveal>
          </div>
 
-         <div className="absolute bottom-10 left-1/2 -translate-x-1/2 animate-bounce text-gray-600">
-            <ChevronDown size={24} />
+         <div className="absolute bottom-10 left-1/2 -translate-x-1/2 text-gray-600 mix-blend-difference">
+            <ChevronDown size={24} className="animate-bounce" />
         </div>
       </section>
 
-      {/* --- SECTION 2: VISION --- */}
-      <section className="relative py-24 px-6 md:px-24 bg-zinc-900/50 border-y border-white/5 backdrop-blur-sm z-10">
-         <div className="max-w-5xl mx-auto">
+      {/* --- SECTION 2: VISION (Minimalist) --- */}
+      <section className="relative py-32 px-6 md:px-24 z-10">
+         <div className="max-w-4xl mx-auto">
             <ScrollReveal>
-                <h3 className="text-sm font-mono text-gray-500 mb-8">01. VISION</h3>
-                <p className="text-2xl md:text-4xl font-light leading-tight text-gray-200">
-                    "Depuis toujours, je suis fasciné par la manière dont le code peut devenir un médium artistique : 
-                    j’aime fusionner <span className="text-cyan-400">programmation</span>, <span className="text-purple-400">3D</span>, <span className="text-pink-400">animations 2D</span>, interactions sonores et graphismes visuels pour donner vie à des interfaces dynamiques et expressives."
-                </p>
+                <div className="flex items-start gap-8">
+                    <div className="hidden md:block text-xs font-mono text-gray-600 -rotate-90 mt-4 whitespace-nowrap origin-bottom-right">
+                        MANIFESTO 2025
+                    </div>
+                    <div>
+                        <h3 className="text-sm font-mono text-cyan-500 mb-8 tracking-widest">01. LA VISION</h3>
+                        <p className="text-3xl md:text-5xl font-light leading-[1.2] text-white">
+                            "Je ne code pas seulement des sites web, je sculpte des <span className="text-cyan-400 font-medium relative inline-block">
+                                espaces numériques
+                                <span className="absolute bottom-0 left-0 w-full h-[2px] bg-cyan-400/30"></span>
+                            </span>. Mon approche combine la rigueur de l'ingénieur et la sensibilité de l'artiste pour transformer le code en émotion."
+                        </p>
+                        
+                        <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mt-16 border-t border-white/10 pt-8">
+                            {[
+                                { title: 'Interactivité', desc: 'Au-delà du clic, le mouvement et la réaction.' },
+                                { title: 'Immersion', desc: 'WebGL et 3D pour une profondeur spatiale.' },
+                                { title: 'Performance', desc: 'Optimisation technique sans compromis visuel.' }
+                            ].map((item, i) => (
+                                <div key={i}>
+                                    <h4 className="text-lg font-bold text-white mb-2">{item.title}</h4>
+                                    <p className="text-sm text-gray-500">{item.desc}</p>
+                                </div>
+                            ))}
+                        </div>
+                    </div>
+                </div>
             </ScrollReveal>
          </div>
       </section>
 
-      {/* --- SECTION 3: PROJECTS --- */}
-      <section className="relative py-24 px-6 md:px-24 z-10">
+      {/* --- SECTION 3: PROJECTS (3D Cards) --- */}
+      <section className="relative py-24 px-6 md:px-24 z-10 bg-zinc-900/30 border-y border-white/5 backdrop-blur-sm">
           <div className="max-w-7xl mx-auto">
               <ScrollReveal>
-                  <div className="flex items-end justify-between mb-16">
+                  <div className="flex flex-col md:flex-row items-end justify-between mb-20">
                       <div>
-                        <h3 className="text-sm font-mono text-cyan-500 mb-2">02. PROJETS MARQUANTS</h3>
-                        <h2 className="text-5xl font-bold text-white">SÉLECTION</h2>
+                        <h3 className="text-sm font-mono text-cyan-500 mb-4 tracking-widest">02. SÉLECTION</h3>
+                        <h2 className="text-6xl md:text-8xl font-black text-transparent bg-clip-text bg-gradient-to-r from-white to-gray-800">
+                            PROJETS
+                        </h2>
                       </div>
-                      <div className="hidden md:block h-[1px] bg-white/20 flex-1 ml-12 mb-4"></div>
+                      <button onClick={onEnter} className="mt-8 md:mt-0 group flex items-center gap-2 text-sm font-bold border-b border-white pb-1 hover:text-cyan-400 hover:border-cyan-400 transition-all">
+                          Voir tout <ArrowRight size={16} className="group-hover:translate-x-2 transition-transform" />
+                      </button>
                   </div>
               </ScrollReveal>
 
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-                  {/* 1 */}
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-10 perspective-1000">
+                  {/* Card 1 */}
                   <ScrollReveal delay={0}>
-                    <div className="group p-8 border border-white/10 bg-white/5 hover:bg-white/10 transition-all duration-500 hover:border-cyan-500/30 h-full">
-                        <div className="mb-6 p-4 bg-black/50 w-fit rounded-full group-hover:scale-110 transition-transform border border-white/10">
-                            <Music className="text-cyan-400" size={28} />
+                    <div className="group relative h-full p-8 rounded-2xl bg-gradient-to-b from-white/5 to-transparent border border-white/5 hover:border-cyan-500/40 transition-all duration-500 hover:-translate-y-2 hover:shadow-[0_20px_50px_-10px_rgba(6,182,212,0.15)] overflow-hidden">
+                        <div className="absolute inset-0 bg-cyan-500/5 opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
+                        
+                        <div className="relative z-10">
+                            <div className="flex justify-between items-start mb-10">
+                                <div className="p-3 bg-black/40 rounded-lg border border-white/10 text-cyan-400 group-hover:text-white group-hover:bg-cyan-500 transition-all duration-300">
+                                    <Music size={24} />
+                                </div>
+                                <span className="text-[10px] font-mono border border-white/10 px-2 py-1 rounded-full text-gray-400">WEB AUDIO API</span>
+                            </div>
+                            
+                            <h4 className="text-3xl font-bold mb-4 text-white group-hover:text-cyan-300 transition-colors">Visualiseur Audio Réactif</h4>
+                            <p className="text-gray-400 text-sm leading-relaxed mb-8">
+                                Une expérience synesthésique où le son sculpte la matière numérique. Analyse de fréquences en temps réel pilotant des systèmes de particules complexes.
+                            </p>
+
+                            <div className="flex items-center gap-4 text-xs font-bold uppercase tracking-widest text-white/50 group-hover:text-white transition-colors">
+                                <span>Découvrir</span>
+                                <div className="h-[1px] w-12 bg-white/20 group-hover:bg-cyan-400 transition-colors" />
+                            </div>
                         </div>
-                        <h4 className="text-2xl font-bold mb-4 text-white group-hover:text-cyan-300 transition-colors">Animation Musicale Réactive</h4>
-                        <p className="text-gray-400 text-sm leading-relaxed mb-6">
-                            J’ai développé une page web / une application interactive dans laquelle des animations 3D et 2D réagissent en temps réel à la musique — que ce soit via un fichier audio ou le micro. Chaque battement, chaque fréquence, agit comme un instrument visuel ; les particules, les formes, les ombres ou les couleurs évoluent selon l’intensité, le rythme ou le spectre sonore. C’est une expérience immersive, qui mêle technologie et émotion.
-                        </p>
-                        <ul className="flex gap-2 flex-wrap text-[10px] font-mono text-gray-500 uppercase">
-                            <li className="border border-white/10 px-2 py-1 rounded">Web Audio API</li>
-                            <li className="border border-white/10 px-2 py-1 rounded">React Three Fiber</li>
-                        </ul>
                     </div>
                   </ScrollReveal>
 
-                  {/* 2 */}
+                  {/* Card 2 */}
                   <ScrollReveal delay={100}>
-                    <div className="group p-8 border border-white/10 bg-white/5 hover:bg-white/10 transition-all duration-500 hover:border-purple-500/30 h-full">
-                        <div className="mb-6 p-4 bg-black/50 w-fit rounded-full group-hover:scale-110 transition-transform border border-white/10">
-                            <Box className="text-purple-400" size={28} />
+                    <div className="group relative h-full p-8 rounded-2xl bg-gradient-to-b from-white/5 to-transparent border border-white/5 hover:border-purple-500/40 transition-all duration-500 hover:-translate-y-2 hover:shadow-[0_20px_50px_-10px_rgba(168,85,247,0.15)] overflow-hidden">
+                        <div className="absolute inset-0 bg-purple-500/5 opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
+                        
+                        <div className="relative z-10">
+                            <div className="flex justify-between items-start mb-10">
+                                <div className="p-3 bg-black/40 rounded-lg border border-white/10 text-purple-400 group-hover:text-white group-hover:bg-purple-500 transition-all duration-300">
+                                    <Box size={24} />
+                                </div>
+                                <span className="text-[10px] font-mono border border-white/10 px-2 py-1 rounded-full text-gray-400">THREE.JS / WEBGL</span>
+                            </div>
+                            
+                            <h4 className="text-3xl font-bold mb-4 text-white group-hover:text-purple-300 transition-colors">3D Interactive & Shaders</h4>
+                            <p className="text-gray-400 text-sm leading-relaxed mb-8">
+                                Exploration des frontières du WebGL. Création de scènes 3D performantes, shaders GLSL personnalisés et interactions physiques.
+                            </p>
+
+                            <div className="flex items-center gap-4 text-xs font-bold uppercase tracking-widest text-white/50 group-hover:text-white transition-colors">
+                                <span>Découvrir</span>
+                                <div className="h-[1px] w-12 bg-white/20 group-hover:bg-purple-400 transition-colors" />
+                            </div>
                         </div>
-                        <h4 className="text-2xl font-bold mb-4 text-white group-hover:text-purple-300 transition-colors">Projets 3D Interactifs</h4>
-                        <p className="text-gray-400 text-sm leading-relaxed mb-6">
-                            J’ai modélisé et animé des objets ou des scènes 3D (géométriques, abstraites) que l’utilisateur peut manipuler du regard ou avec la souris / le toucher. Ces projets explorent les possibilités des shaders, des particules ou des feedback visuels pour créer des effets hypnotiques ou contemplatifs.
-                        </p>
-                         <ul className="flex gap-2 flex-wrap text-[10px] font-mono text-gray-500 uppercase">
-                            <li className="border border-white/10 px-2 py-1 rounded">Three.js</li>
-                            <li className="border border-white/10 px-2 py-1 rounded">GLSL Shaders</li>
-                        </ul>
                     </div>
                   </ScrollReveal>
 
-                  {/* 3 */}
+                  {/* Card 3 */}
                   <ScrollReveal delay={200}>
-                    <div className="group p-8 border border-white/10 bg-white/5 hover:bg-white/10 transition-all duration-500 hover:border-pink-500/30 h-full">
-                        <div className="mb-6 p-4 bg-black/50 w-fit rounded-full group-hover:scale-110 transition-transform border border-white/10">
-                            <Monitor className="text-pink-400" size={28} />
+                    <div className="group relative h-full p-8 rounded-2xl bg-gradient-to-b from-white/5 to-transparent border border-white/5 hover:border-pink-500/40 transition-all duration-500 hover:-translate-y-2 hover:shadow-[0_20px_50px_-10px_rgba(236,72,153,0.15)] overflow-hidden">
+                        <div className="absolute inset-0 bg-pink-500/5 opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
+                        
+                        <div className="relative z-10">
+                            <div className="flex justify-between items-start mb-10">
+                                <div className="p-3 bg-black/40 rounded-lg border border-white/10 text-pink-400 group-hover:text-white group-hover:bg-pink-500 transition-all duration-300">
+                                    <Monitor size={24} />
+                                </div>
+                                <span className="text-[10px] font-mono border border-white/10 px-2 py-1 rounded-full text-gray-400">UI / UX DESIGN</span>
+                            </div>
+                            
+                            <h4 className="text-3xl font-bold mb-4 text-white group-hover:text-pink-300 transition-colors">Design Interfaces Animées</h4>
+                            <p className="text-gray-400 text-sm leading-relaxed mb-8">
+                                Micro-interactions soignées et storytelling visuel. Une approche où chaque pixel compte et chaque transition raconte une histoire.
+                            </p>
+
+                            <div className="flex items-center gap-4 text-xs font-bold uppercase tracking-widest text-white/50 group-hover:text-white transition-colors">
+                                <span>Découvrir</span>
+                                <div className="h-[1px] w-12 bg-white/20 group-hover:bg-pink-400 transition-colors" />
+                            </div>
                         </div>
-                        <h4 className="text-2xl font-bold mb-4 text-white group-hover:text-pink-300 transition-colors">Design d’Interfaces Animées</h4>
-                        <p className="text-gray-400 text-sm leading-relaxed mb-6">
-                            J’ai conçu des sites avec des animations au scroll (parallax, apparition progressive, scale, transformation de texte…), des micro-interactions sur les boutons ou les cartes de projet, et des effets typographiques comme le glitch ou le split-text.
-                        </p>
-                         <ul className="flex gap-2 flex-wrap text-[10px] font-mono text-gray-500 uppercase">
-                            <li className="border border-white/10 px-2 py-1 rounded">UI/UX</li>
-                            <li className="border border-white/10 px-2 py-1 rounded">Motion Design</li>
-                        </ul>
                     </div>
                   </ScrollReveal>
 
-                  {/* 4 */}
+                  {/* Card 4 */}
                   <ScrollReveal delay={300}>
-                    <div className="group p-8 border border-white/10 bg-white/5 hover:bg-white/10 transition-all duration-500 hover:border-yellow-500/30 h-full">
-                        <div className="mb-6 p-4 bg-black/50 w-fit rounded-full group-hover:scale-110 transition-transform border border-white/10">
-                            <Code className="text-yellow-400" size={28} />
+                    <div className="group relative h-full p-8 rounded-2xl bg-gradient-to-b from-white/5 to-transparent border border-white/5 hover:border-yellow-500/40 transition-all duration-500 hover:-translate-y-2 hover:shadow-[0_20px_50px_-10px_rgba(234,179,8,0.15)] overflow-hidden">
+                        <div className="absolute inset-0 bg-yellow-500/5 opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
+                        
+                        <div className="relative z-10">
+                            <div className="flex justify-between items-start mb-10">
+                                <div className="p-3 bg-black/40 rounded-lg border border-white/10 text-yellow-400 group-hover:text-white group-hover:bg-yellow-500 transition-all duration-300">
+                                    <Code size={24} />
+                                </div>
+                                <span className="text-[10px] font-mono border border-white/10 px-2 py-1 rounded-full text-gray-400">R&D / TECH</span>
+                            </div>
+                            
+                            <h4 className="text-3xl font-bold mb-4 text-white group-hover:text-yellow-300 transition-colors">Expérimentations & IA</h4>
+                            <p className="text-gray-400 text-sm leading-relaxed mb-8">
+                                Laboratoire créatif intégrant les dernières technologies : IA générative (Gemini), WebGPU et algorithmes procéduraux.
+                            </p>
+
+                            <div className="flex items-center gap-4 text-xs font-bold uppercase tracking-widest text-white/50 group-hover:text-white transition-colors">
+                                <span>Découvrir</span>
+                                <div className="h-[1px] w-12 bg-white/20 group-hover:bg-yellow-400 transition-colors" />
+                            </div>
                         </div>
-                        <h4 className="text-2xl font-bold mb-4 text-white group-hover:text-yellow-300 transition-colors">Expérimentations Tech</h4>
-                        <p className="text-gray-400 text-sm leading-relaxed mb-6">
-                            Dans mes travaux, je teste régulièrement de nouvelles stacks — WebGL, Three.js, WebAudio, frameworks JS, shaders — pour repousser les limites de ce que peut être un portfolio numérique.
-                        </p>
-                         <ul className="flex gap-2 flex-wrap text-[10px] font-mono text-gray-500 uppercase">
-                            <li className="border border-white/10 px-2 py-1 rounded">R&D</li>
-                            <li className="border border-white/10 px-2 py-1 rounded">Innovation</li>
-                        </ul>
                     </div>
                   </ScrollReveal>
               </div>
           </div>
       </section>
 
-      {/* --- SECTION 4: OBJECTIVE --- */}
-      <section className="relative py-24 px-6 bg-white text-black z-10">
-         <div className="max-w-4xl mx-auto text-center">
+      {/* --- SECTION 4: CTA --- */}
+      <section className="relative py-32 px-6 bg-white text-black z-10 overflow-hidden">
+         {/* Decorational Circle */}
+         <div className="absolute -top-24 -right-24 w-96 h-96 bg-cyan-400/20 rounded-full blur-3xl pointer-events-none"></div>
+         
+         <div className="max-w-5xl mx-auto text-center relative z-10">
             <ScrollReveal>
-                <Sparkles className="mx-auto mb-6 text-cyan-600" size={40} />
-                <h2 className="text-3xl md:text-5xl font-black mb-8 tracking-tight uppercase">Plus qu'une vitrine,<br/>Une Expérience.</h2>
-                <p className="text-lg md:text-xl leading-relaxed font-medium text-gray-800">
-                    Mon objectif avec ce portfolio : offrir plus qu’une simple vitrine — c’est une expérience. 
-                    Quand tu arrives ici, je veux que tu ressentes l’énergie de mon travail, que tu touches du doigt 
-                    ma créativité mais aussi ma rigueur technique, et que tu comprennes comment je peux transformer 
-                    une idée abstraite en réel visuel.
+                <h2 className="text-4xl md:text-7xl font-black mb-8 tracking-tight uppercase leading-tight">
+                    Prêt à <span className="text-cyan-600">casser</span><br/> les codes ?
+                </h2>
+                <p className="text-xl leading-relaxed font-medium text-gray-800 max-w-2xl mx-auto mb-12">
+                    L'expérience ne fait que commencer. Plongez dans mon portfolio interactif pour découvrir comment le code prend vie.
                 </p>
+                <button 
+                    onClick={onEnter}
+                    className="px-12 py-6 bg-black text-white rounded-full text-sm font-bold tracking-[0.2em] uppercase hover:bg-cyan-500 hover:scale-105 transition-all duration-300 shadow-2xl"
+                >
+                    Entrer dans la Matrix
+                </button>
             </ScrollReveal>
          </div>
       </section>
 
       {/* --- FOOTER --- */}
-      <footer className="relative min-h-[60vh] flex flex-col justify-center items-center px-6 z-20 bg-black">
-          {/* Texture overlay */}
-          <div className="absolute inset-0 opacity-20 pointer-events-none">
-               <ColorBends colors={['#000000', '#222222']} speed={0.05} warpStrength={0.1} />
-          </div>
-
+      <footer className="relative py-20 px-6 z-20 bg-black border-t border-white/10">
           <ScrollReveal>
-              <div className="text-center mb-12">
-                  <h2 className="text-4xl md:text-7xl font-black text-white tracking-tighter mb-6">DISCUTONS ?</h2>
-                  <p className="text-gray-400 max-w-md mx-auto">
-                      Si tu veux en savoir plus, explorer mes projets, ou simplement discuter, je t’invite à naviguer dans mon site (et à me contacter via LinkedIn).
-                  </p>
-              </div>
+              <div className="flex flex-col md:flex-row justify-between items-center gap-8">
+                  <div className="text-center md:text-left">
+                      <h3 className="text-2xl font-bold text-white tracking-widest uppercase mb-2">Jules Milard</h3>
+                      <p className="text-gray-500 text-xs font-mono">© 2025 DESIGNED & CODED WITH PASSION</p>
+                  </div>
 
-              <div className="flex flex-col md:flex-row gap-6 items-center justify-center relative z-10">
-                  <button 
-                      onClick={onEnter}
-                      className="px-10 py-5 bg-cyan-500 hover:bg-white text-black font-bold tracking-[0.2em] uppercase transition-colors duration-300 flex items-center gap-4"
-                  >
-                      Explore My Work <ArrowRight size={16} />
-                  </button>
-                  
-                  <a 
-                      href="https://linkedin.com/in/jules-milard-438524230/" 
-                      target="_blank" 
-                      rel="noreferrer"
-                      className="px-10 py-5 border border-white/20 hover:bg-white/10 text-white font-bold tracking-[0.2em] uppercase transition-colors duration-300 flex items-center gap-4"
-                  >
-                      LinkedIn <ExternalLink size={16} />
-                  </a>
+                  <div className="flex gap-6">
+                      <a 
+                          href="https://linkedin.com/in/jules-milard-438524230/" 
+                          target="_blank" 
+                          rel="noreferrer"
+                          className="p-3 border border-white/10 rounded-full hover:bg-white hover:text-black transition-all duration-300"
+                      >
+                          <Linkedin size={20} />
+                      </a>
+                      <button 
+                        onClick={onEnter}
+                        className="p-3 border border-white/10 rounded-full hover:bg-cyan-500 hover:text-white transition-all duration-300"
+                      >
+                          <MousePointer2 size={20} />
+                      </button>
+                  </div>
               </div>
           </ScrollReveal>
-
-          <div className="absolute bottom-8 w-full px-8 md:px-12 flex justify-between items-end text-[10px] text-gray-600 font-mono uppercase tracking-widest">
-              <div className="flex flex-col">
-                  <span>© 2025 Jules Milard</span>
-                  <span>Ingénieur & Développeur</span>
-              </div>
-              <div className="text-right">
-                  <span>Designed & Coded</span>
-              </div>
-          </div>
       </footer>
 
     </div>

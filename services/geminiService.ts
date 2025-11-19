@@ -1,3 +1,4 @@
+
 import { GoogleGenAI, Type, Schema } from "@google/genai";
 import { VisualConfig, VisualMode, DEFAULT_CONFIG } from "../types";
 
@@ -9,8 +10,8 @@ const visualConfigSchema: Schema = {
   properties: {
     mode: {
       type: Type.STRING,
-      enum: [VisualMode.LING, VisualMode.RUPTURE, VisualMode.VEO, VisualMode.CELLULAR, VisualMode.TRAVEL, VisualMode.GEOMETRY],
-      description: "Select 'LING' for spiritual/cloudy, 'RUPTURE' for fractal/chaos, 'CELLULAR' for organic/cells, 'TRAVEL' for abstract/tunnel, 'GEOMETRY' for flat geometric/Basquiat art style, or 'VEO' for video generation.",
+      enum: [VisualMode.CELLULAR, VisualMode.RUPTURE, VisualMode.TRAVEL, VisualMode.LING, VisualMode.GEOMETRY],
+      description: "Select 'CELLULAR' for organic/cells, 'RUPTURE' for fractal/chaos, 'TRAVEL' for abstract/tunnel, 'LING' for spiritual/cloudy, or 'GEOMETRY' for flat geometric/Basquiat art style.",
     },
     viewMode: {
       type: Type.STRING,
@@ -65,12 +66,11 @@ export const generateVisualConfig = async (prompt: string): Promise<VisualConfig
       contents: `Generate a visualizer configuration based on this mood: "${prompt}". 
       
       Modes:
-      - LING: A spiritual, flowing cloud of particles. Good for soft, ethereal, or ghostly themes.
-      - RUPTURE: A kaleidoscopic, fractal rupture. Good for intense, psychedelic, geometric, or chaotic themes.
       - CELLULAR: A biological, voronoi, cellular pattern. Good for organic, tissue, alien, or microscopic themes.
+      - RUPTURE: A kaleidoscopic, fractal rupture. Good for intense, psychedelic, geometric, or chaotic themes.
       - TRAVEL: A dream-like journey morphing between abstract textures/images. Good for cinematic, deep, or hallucination themes.
+      - LING: A spiritual, flowing cloud of particles. Good for soft, ethereal, or ghostly themes.
       - GEOMETRY: A flat, abstract geometric art style (Basquiat-inspired). Moving rectangles and ellipses. Good for artsy, retro, or modern design themes.
-      - VEO: Only use this if the user specifically asks for video generation settings in the text prompt.
 
       Interpret colors, speed, and complexity based on the prompt.`,
       config: {
@@ -102,43 +102,4 @@ const fileToBase64 = (file: File): Promise<string> => {
     reader.onerror = reject;
     reader.readAsDataURL(file);
   });
-};
-
-export const generateVeoVideo = async (imageFile: File, prompt: string): Promise<string | null> => {
-  const veoAi = new GoogleGenAI({ apiKey: process.env.API_KEY });
-  const base64Image = await fileToBase64(imageFile);
-
-  try {
-    let operation = await veoAi.models.generateVideos({
-      model: 'veo-3.1-fast-generate-preview',
-      image: {
-        imageBytes: base64Image,
-        mimeType: imageFile.type,
-      },
-      prompt: prompt || "Cinematic animation, high quality, 4k",
-      config: {
-        numberOfVideos: 1,
-        resolution: '720p',
-        aspectRatio: '16:9'
-      }
-    });
-
-    while (!operation.done) {
-      await new Promise(resolve => setTimeout(resolve, 5000));
-      operation = await veoAi.operations.getVideosOperation({operation: operation});
-    }
-
-    const videoUri = operation.response?.generatedVideos?.[0]?.video?.uri;
-    
-    if (videoUri) {
-      const response = await fetch(`${videoUri}&key=${process.env.API_KEY}`);
-      const blob = await response.blob();
-      return URL.createObjectURL(blob);
-    }
-    
-    return null;
-  } catch (error) {
-    console.error("Veo Generation Error:", error);
-    throw error;
-  }
 };

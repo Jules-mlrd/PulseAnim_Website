@@ -4,7 +4,7 @@ import { Scene } from './components/Scene';
 import { ControlPanel } from './components/UI/ControlPanel';
 import { LandingPage } from './components/UI/LandingPage';
 import { useAudioAnalyzer } from './hooks/useAudioAnalyzer';
-import { VisualConfig, DEFAULT_CONFIG } from './types';
+import { VisualConfig, DEFAULT_CONFIG, VisualMode } from './types';
 
 const App: React.FC = () => {
   const [hasEntered, setHasEntered] = useState(false);
@@ -29,9 +29,12 @@ const App: React.FC = () => {
 
   const handleEnter = () => {
     setHasEntered(true);
-    // Optional: Auto-start mic on enter if desired, currently manual to respect user choice
-    // startMicrophone(); 
-    // setIsListening(true);
+    // Force Cellular mode and 2D view when entering, as requested
+    setConfig(prev => ({
+      ...prev,
+      mode: VisualMode.CELLULAR,
+      viewMode: '2D'
+    }));
   };
 
   const handleBackToHome = () => {

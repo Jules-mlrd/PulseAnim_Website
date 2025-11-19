@@ -1,6 +1,7 @@
+
 import React, { useState, useEffect } from 'react';
 import { VisualConfig, AudioData, VisualMode } from '../../types';
-import { Upload, Play, Pause, Activity, Sliders, Layout, Video, Key, Volume2, Zap, Maximize2, Sun, Box, Square, ChevronLeft, ChevronRight, X, Grid, ZoomIn } from 'lucide-react';
+import { Upload, Play, Pause, Activity, Sliders, Layout, Video, Key, Volume2, Zap, Maximize2, Sun, Box, Square, ChevronLeft, ChevronRight, X, Grid, ZoomIn, Home, LogOut } from 'lucide-react';
 import { generateVeoVideo } from '../../services/geminiService';
 
 interface ControlPanelProps {
@@ -12,9 +13,62 @@ interface ControlPanelProps {
   onConfigChange: (key: keyof VisualConfig, value: any) => void;
   sensitivity: number;
   onSensitivityChange: (val: number) => void;
+  onBackToHome: () => void;
 }
 
 type Tab = 'MAIN' | 'AUDIO' | 'TWEAK' | 'VEO';
+
+// Composant Slider Optimisé pour la fluidité
+const SmoothRangeControl = ({ label, icon: Icon, value, min, max, step, onChange, colorClass = 'cyan' }: any) => {
+    const [localValue, setLocalValue] = useState(value || min);
+
+    useEffect(() => {
+        setLocalValue(value);
+    }, [value]);
+
+    const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+        const newVal = parseFloat(e.target.value);
+        setLocalValue(newVal);
+        onChange(newVal);
+    };
+
+    return (
+        <div className="space-y-2 bg-white/5 p-3 rounded-xl border border-white/5 hover:border-white/10 transition-colors">
+            <div className="flex justify-between items-center text-xs">
+                <span className="text-gray-400 flex items-center gap-2 font-medium">
+                    {Icon && <Icon size={14} />} {label}
+                </span>
+                <span className={`text-${colorClass}-400 font-mono bg-black/20 px-1.5 py-0.5 rounded`}>
+                    {Number(localValue).toFixed(1)}
+                </span>
+            </div>
+            <input 
+                type="range" 
+                min={min} max={max} step={step}
+                value={localValue} 
+                onChange={handleChange}
+                className={`w-full h-1.5 bg-gray-800 rounded-lg appearance-none cursor-pointer accent-${colorClass}-500 hover:accent-${colorClass}-400`}
+            />
+        </div>
+    );
+};
+
+const ColorControl = ({ label, value, onChange }: any) => (
+      <div className="space-y-2">
+        <label className="text-[10px] uppercase font-bold text-gray-500">{label}</label>
+        <div className="h-10 rounded-lg border border-white/10 overflow-hidden relative cursor-pointer hover:border-white/30 transition-colors">
+            <div className="absolute inset-0 flex items-center justify-center pointer-events-none z-10 mix-blend-difference text-white text-[10px] font-mono opacity-50">
+                {value}
+            </div>
+            <input 
+            type="color" 
+            value={value}
+            onChange={(e) => onChange(e.target.value)}
+            className="absolute inset-0 w-[150%] h-[150%] -top-2 -left-2 cursor-pointer p-0 border-0"
+            />
+        </div>
+    </div>
+);
 
 export const ControlPanel: React.FC<ControlPanelProps> = ({
   config,
@@ -24,7 +78,8 @@ export const ControlPanel: React.FC<ControlPanelProps> = ({
   onFileUpload,
   onConfigChange,
   sensitivity,
-  onSensitivityChange
+  onSensitivityChange,
+  onBackToHome
 }) => {
   const [isOpen, setIsOpen] = useState(true);
   const [activeTab, setActiveTab] = useState<Tab>('MAIN');
@@ -90,41 +145,6 @@ export const ControlPanel: React.FC<ControlPanelProps> = ({
   };
   
   const colorClass = getThemeColor();
-  
-  const RangeControl = ({ label, icon: Icon, value, min, max, step, onChange }: any) => (
-    <div className="space-y-2 bg-white/5 p-3 rounded-xl border border-white/5 hover:border-white/10 transition-colors">
-      <div className="flex justify-between items-center text-xs">
-        <span className="text-gray-400 flex items-center gap-2 font-medium">
-          {Icon && <Icon size={14} />} {label}
-        </span>
-        <span className={`text-${colorClass}-400 font-mono bg-black/20 px-1.5 py-0.5 rounded`}>{value?.toFixed(1)}</span>
-      </div>
-      <input 
-        type="range" 
-        min={min} max={max} step={step}
-        value={value || min} // Fallback to min if value is undefined
-        onChange={(e) => onChange(parseFloat(e.target.value))}
-        className={`w-full h-1.5 bg-gray-800 rounded-lg appearance-none cursor-pointer accent-${colorClass}-500 hover:accent-${colorClass}-400`}
-      />
-    </div>
-  );
-
-  const ColorControl = ({ label, value, onChange }: any) => (
-      <div className="space-y-2">
-        <label className="text-[10px] uppercase font-bold text-gray-500">{label}</label>
-        <div className="h-10 rounded-lg border border-white/10 overflow-hidden relative cursor-pointer hover:border-white/30 transition-colors">
-            <div className="absolute inset-0 flex items-center justify-center pointer-events-none z-10 mix-blend-difference text-white text-[10px] font-mono opacity-50">
-                {value}
-            </div>
-            <input 
-            type="color" 
-            value={value}
-            onChange={(e) => onChange(e.target.value)}
-            className="absolute inset-0 w-[150%] h-[150%] -top-2 -left-2 cursor-pointer p-0 border-0"
-            />
-        </div>
-    </div>
-  );
 
   return (
     <>
@@ -137,9 +157,10 @@ export const ControlPanel: React.FC<ControlPanelProps> = ({
         {isOpen ? <X size={20} /> : <Sliders size={20} />}
       </button>
 
-      <div className={`fixed inset-y-0 right-0 w-full md:w-96 bg-black/80 backdrop-blur-2xl border-l border-white/10 shadow-2xl transition-transform duration-500 ease-out z-40 ${isOpen ? 'translate-x-0' : 'translate-x-full'}`}>
+      <div className={`fixed inset-y-0 right-0 w-full md:w-96 bg-black/80 backdrop-blur-2xl border-l border-white/10 shadow-2xl transition-transform duration-500 ease-out z-40 flex flex-col ${isOpen ? 'translate-x-0' : 'translate-x-full'}`}>
         
-        <div className="h-20 flex items-center px-6 border-b border-white/10 bg-gradient-to-r from-black to-transparent">
+        {/* Header */}
+        <div className="h-20 shrink-0 flex items-center px-6 border-b border-white/10 bg-gradient-to-r from-black to-transparent">
           <div>
             <h1 className="text-2xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-white to-gray-500 tracking-tighter">
               VibeSync
@@ -153,7 +174,8 @@ export const ControlPanel: React.FC<ControlPanelProps> = ({
           </div>
         </div>
 
-        <div className="flex border-b border-white/10">
+        {/* Tabs */}
+        <div className="flex border-b border-white/10 shrink-0">
            {[
              { id: 'MAIN', label: 'Général', icon: Layout },
              { id: 'AUDIO', label: 'Audio', icon: Activity },
@@ -175,7 +197,8 @@ export const ControlPanel: React.FC<ControlPanelProps> = ({
            ))}
         </div>
 
-        <div className="h-[calc(100%-10rem)] overflow-y-auto custom-scrollbar p-6 space-y-6">
+        {/* Content */}
+        <div className="flex-1 overflow-y-auto custom-scrollbar p-6 space-y-6">
           
           {activeTab === 'MAIN' && (
             <div className="space-y-6 animate-in fade-in slide-in-from-right-4 duration-300">
@@ -261,12 +284,13 @@ export const ControlPanel: React.FC<ControlPanelProps> = ({
                </div>
 
                <div className="pt-4 border-t border-white/10">
-                  <RangeControl 
+                  <SmoothRangeControl 
                     label="Sensibilité (Gain)" 
                     icon={Volume2} 
                     value={sensitivity} 
                     min={0.1} max={3.0} step={0.1} 
                     onChange={onSensitivityChange} 
+                    colorClass={colorClass}
                   />
                </div>
 
@@ -298,37 +322,41 @@ export const ControlPanel: React.FC<ControlPanelProps> = ({
               <div className="space-y-4">
                 <h3 className="text-xs font-bold text-gray-500 uppercase tracking-widest border-b border-white/10 pb-2">Paramètres Clés</h3>
                 
-                <RangeControl 
+                <SmoothRangeControl 
                     label="Complexité / Densité" 
                     icon={Grid} 
                     value={config.complexity} 
                     min={0.1} max={2.0} step={0.1} 
-                    onChange={(v: number) => onConfigChange('complexity', v)} 
+                    onChange={(v: number) => onConfigChange('complexity', v)}
+                    colorClass={colorClass}
                 />
 
-                <RangeControl 
+                <SmoothRangeControl 
                     label="Échelle / Zoom" 
                     icon={ZoomIn} 
                     value={config.scale} 
                     min={0.2} max={3.0} step={0.1} 
-                    onChange={(v: number) => onConfigChange('scale', v)} 
+                    onChange={(v: number) => onConfigChange('scale', v)}
+                    colorClass={colorClass}
                 />
 
-                <RangeControl 
+                <SmoothRangeControl 
                     label="Réactivité Audio" 
                     icon={Zap} 
                     value={config.distortion} 
                     min={0} max={3} step={0.1} 
-                    onChange={(v: number) => onConfigChange('distortion', v)} 
+                    onChange={(v: number) => onConfigChange('distortion', v)}
+                    colorClass={colorClass}
                 />
                 
                 {config.mode !== VisualMode.VEO && (
-                    <RangeControl 
+                    <SmoothRangeControl 
                         label="Vitesse Animation" 
                         icon={Maximize2} 
                         value={config.particleSpeed} 
                         min={0.0} max={5} step={0.1} 
-                        onChange={(v: number) => onConfigChange('particleSpeed', v)} 
+                        onChange={(v: number) => onConfigChange('particleSpeed', v)}
+                        colorClass={colorClass}
                     />
                 )}
               </div>
@@ -336,12 +364,13 @@ export const ControlPanel: React.FC<ControlPanelProps> = ({
               <div className="space-y-4">
                  <h3 className="text-xs font-bold text-gray-500 uppercase tracking-widest border-b border-white/10 pb-2">Couleurs & Lumière</h3>
 
-                 <RangeControl 
+                 <SmoothRangeControl 
                     label="Éclat (Bloom)" 
                     icon={Sun} 
                     value={config.bloomIntensity} 
                     min={0} max={5} step={0.1} 
-                    onChange={(v: number) => onConfigChange('bloomIntensity', v)} 
+                    onChange={(v: number) => onConfigChange('bloomIntensity', v)}
+                    colorClass={colorClass}
                  />
 
                  <div className="grid grid-cols-3 gap-2 pt-2">
@@ -359,7 +388,6 @@ export const ControlPanel: React.FC<ControlPanelProps> = ({
                     <h2 className="text-sm font-bold text-green-400 uppercase tracking-widest flex items-center gap-2 mb-4">
                       <Video size={16} /> Générateur Vidéo
                     </h2>
-                    {/* Veo UI Logic kept same ... */}
                     <div className="space-y-4">
                         {!hasApiKey ? (
                             <div className="p-4 bg-red-500/10 border border-red-500/50 rounded-xl text-center">
@@ -425,6 +453,17 @@ export const ControlPanel: React.FC<ControlPanelProps> = ({
             </div>
           )}
           
+        </div>
+
+        {/* Footer Actions */}
+        <div className="p-4 border-t border-white/10 bg-black/40 shrink-0">
+            <button 
+                onClick={onBackToHome}
+                className="w-full py-3 px-4 bg-white/5 hover:bg-white/10 border border-white/10 text-gray-300 hover:text-white rounded-xl text-xs font-bold uppercase tracking-widest flex items-center justify-center gap-2 transition-all"
+            >
+                <LogOut size={14} />
+                Retour Accueil
+            </button>
         </div>
       </div>
     </>

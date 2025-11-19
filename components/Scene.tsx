@@ -1,8 +1,7 @@
 import React, { Suspense } from 'react';
 import { Canvas } from '@react-three/fiber';
-import { OrbitControls, Stars, PerspectiveCamera, OrthographicCamera } from '@react-three/drei';
-import { EffectComposer, Bloom, ChromaticAberration } from '@react-three/postprocessing';
-import { BlendFunction } from 'postprocessing';
+import { OrbitControls, PerspectiveCamera, OrthographicCamera } from '@react-three/drei';
+import { EffectComposer, Bloom } from '@react-three/postprocessing';
 import { SceneLing } from './Visuals/SceneLing';
 import { SceneRupture } from './Visuals/SceneRupture';
 import { SceneVeo } from './Visuals/SceneVeo';
@@ -32,9 +31,8 @@ const SceneContent: React.FC<SceneProps> = ({ config, analyser }) => {
       {showBackground && <color attach="background" args={[config.backgroundColor]} />}
       {(isVeo || isTravel) && <color attach="background" args={['#000000']} />}
       
-      {/* Lighting/Stars only for standard scenes */}
+      {/* Basic Lighting */}
       {showBackground && <ambientLight intensity={0.5} />}
-      {showBackground && <Stars radius={100} depth={50} count={5000} factor={4} saturation={0} fade speed={1} />}
 
       <Suspense fallback={null}>
         {config.mode === VisualMode.LING && <SceneLing config={config} analyser={analyser} />}
@@ -47,14 +45,10 @@ const SceneContent: React.FC<SceneProps> = ({ config, analyser }) => {
 
       <EffectComposer>
         <Bloom 
-          luminanceThreshold={isRupture ? 0.5 : (isVeo || isTravel || isGeometry ? 0.8 : 0.1)} 
+          luminanceThreshold={isRupture ? 0.5 : (isVeo || isTravel || isGeometry ? 0.8 : 0.2)} 
           luminanceSmoothing={0.9} 
           height={300} 
           intensity={isVeo ? config.bloomIntensity * 0.5 : config.bloomIntensity} 
-        />
-        <ChromaticAberration 
-          blendFunction={BlendFunction.NORMAL} 
-          offset={[0.002 * config.distortion, 0.002 * config.distortion]} 
         />
       </EffectComposer>
     </>

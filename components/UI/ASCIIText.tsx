@@ -151,7 +151,7 @@ class CanvAscii {
   setMesh() {
     this.textCanvas = new CanvasTxt(this.textString, {
       fontSize: this.textFontSize,
-      fontFamily: 'Bungee',
+      fontFamily: 'Montserrat',
       color: this.textColor
     });
     this.textCanvas.resize();
@@ -351,3 +351,4 @@ export default function ASCIIText({
     </div>
   );
 }
+    

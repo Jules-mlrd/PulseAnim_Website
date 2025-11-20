@@ -50,66 +50,19 @@ export const DEFAULT_CONFIG: VisualConfig = {
 };
 
 // Fix for missing JSX types in React Three Fiber components
-// Standard HTML elements are removed to avoid conflicts with React's built-in types
+// We use an index signature to allow both standard HTML elements (div, span, etc.) 
+// and Three.js elements (mesh, pointLight, etc.) without conflict.
 declare global {
   namespace JSX {
     interface IntrinsicElements {
-      // Three.js elements
-      instancedMesh: any;
-      dodecahedronGeometry: any;
-      meshPhongMaterial: any;
-      boxGeometry: any;
-      meshStandardMaterial: any;
-      ambientLight: any;
-      pointLight: any;
-      points: any;
-      pointsMaterial: any;
-      bufferGeometry: any;
-      bufferAttribute: any;
-      shaderMaterial: any;
-      mesh: any;
-      planeGeometry: any;
-      circleGeometry: any;
-      meshBasicMaterial: any;
-      group: any;
-      color: any;
-      cylinderGeometry: any;
-      ringGeometry: any;
-      sphereGeometry: any;
-      meshPhysicalMaterial: any;
-      lineSegments: any;
-      lineBasicMaterial: any;
+      [elemName: string]: any;
     }
   }
   
   namespace React {
     namespace JSX {
       interface IntrinsicElements {
-        // Three.js elements
-        instancedMesh: any;
-        dodecahedronGeometry: any;
-        meshPhongMaterial: any;
-        boxGeometry: any;
-        meshStandardMaterial: any;
-        ambientLight: any;
-        pointLight: any;
-        points: any;
-        pointsMaterial: any;
-        bufferGeometry: any;
-        bufferAttribute: any;
-        shaderMaterial: any;
-        mesh: any;
-        planeGeometry: any;
-        circleGeometry: any;
-        meshBasicMaterial: any;
-        group: any;
-        color: any;
-        cylinderGeometry: any;
-        ringGeometry: any;
-        sphereGeometry: any;
-        meshPhysicalMaterial: any;
-        lineSegments: any;
-        lineBasicMaterial: any;
+        [elemName: string]: any;
       }
     }
   }

@@ -35,7 +35,7 @@ const menuItems = [
 ];
 
 // ScrollReveal component
-const ScrollReveal = ({ children, delay = 0 }: { children?: ReactNode, delay?: number }) => {
+const ScrollReveal: React.FC<{ children?: ReactNode; delay?: number }> = ({ children, delay = 0 }) => {
   const [isVisible, setIsVisible] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
 
@@ -88,6 +88,54 @@ const PlantIcon = ({ className }: { className?: string }) => (
 );
 
 export const LandingPage: React.FC<LandingPageProps> = ({ onEnter }) => {
+  const titleRef = useRef<HTMLDivElement>(null);
+
+  // Mouse move effect for 3D tilt on Title
+  useEffect(() => {
+    const handleMouseMove = (e: MouseEvent) => {
+      if (!titleRef.current) return;
+      
+      const { clientX, clientY } = e;
+      const { innerWidth, innerHeight } = window;
+      
+      // Normalize coordinates (-1 to 1)
+      const xPos = (clientX / innerWidth - 0.5) * 2;
+      const yPos = (clientY / innerHeight - 0.5) * 2;
+      
+      // Calculate rotation (max 15 degrees)
+      // Invert Y so moving mouse up tilts the element up (rotateX negative)
+      const rotateX = -yPos * 15; 
+      const rotateY = xPos * 15;
+      
+      titleRef.current.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg)`;
+    };
+
+    window.addEventListener('mousemove', handleMouseMove);
+    return () => window.removeEventListener('mousemove', handleMouseMove);
+  }, []);
+  
+  // Clean 3D Extrusion Style - White text with Purple Shadow/Stroke
+  const shadowColor = '#8B5CF6'; // Using a vibrant purple (Violet 500)
+  const title3DStyle = {
+    color: '#FFFFFF',
+    WebkitTextStroke: `2px ${shadowColor}`, // Defines the white letters
+    textShadow: `
+      1px 1px 0 ${shadowColor},
+      2px 2px 0 ${shadowColor},
+      3px 3px 0 ${shadowColor},
+      4px 4px 0 ${shadowColor},
+      5px 5px 0 ${shadowColor},
+      6px 6px 0 ${shadowColor},
+      7px 7px 0 ${shadowColor},
+      8px 8px 0 ${shadowColor},
+      9px 9px 0 ${shadowColor},
+      10px 10px 0 ${shadowColor},
+      11px 11px 0 ${shadowColor},
+      12px 12px 0 ${shadowColor},
+      0 20px 30px rgba(139, 92, 246, 0.3)
+    `
+  };
+
   return (
     <div className="absolute inset-0 z-50 bg-[#FFFBF4] text-[#1a1a1a] overflow-y-auto overflow-x-hidden font-sans selection:bg-purple-400 selection:text-white scroll-smooth custom-scrollbar">
       
@@ -116,11 +164,6 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onEnter }) => {
       {/* --- HERO SECTION --- */}
       <section className="relative min-h-screen flex flex-col justify-center items-center overflow-hidden pt-10">
          
-         {/* Background Grid */}
-         <div className="absolute inset-0 pointer-events-none opacity-[0.05]" 
-              style={{ backgroundImage: 'linear-gradient(#5B21B6 1px, transparent 1px), linear-gradient(90deg, #5B21B6 1px, transparent 1px)', backgroundSize: '40px 40px' }} 
-         />
-
          {/* Main Content */}
          <div className="relative z-10 text-center w-full max-w-[1400px] mx-auto px-4">
             <ScrollReveal>
@@ -140,49 +183,20 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onEnter }) => {
                     {/* Soft Glow Background */}
                     <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[80%] h-[80%] bg-[#E9D5FF] opacity-40 blur-[100px] rounded-full pointer-events-none"></div>
 
-                    {/* Floating Icons */}
-                    <div className="absolute left-[5%] top-[10%] animate-bounce duration-[3500ms]">
-                        <CursorIcon className="w-12 h-12 md:w-16 md:h-16 rotate-[-15deg]" />
-                    </div>
-                    <div className="absolute right-[10%] top-[20%] animate-bounce duration-[4500ms] delay-100">
-                        <BulbIcon className="w-10 h-10 md:w-14 md:h-14 rotate-[10deg]" />
-                    </div>
-                    <div className="absolute left-[15%] bottom-[10%] animate-bounce duration-[4000ms] delay-200">
-                        <PlantIcon className="w-10 h-10 md:w-14 md:h-14 rotate-[-5deg]" />
-                    </div>
-                    <div className="absolute right-[5%] bottom-[20%] animate-bounce duration-[3000ms] delay-300">
-                        <TrophyIcon className="w-10 h-10 md:w-14 md:h-14 rotate-[5deg]" />
-                    </div>
-
-                    {/* --- TITLE COMPOSITION --- */}
-                    <div className="relative z-10 font-display">
-                        {/* Orbit Ring (SVG) */}
-                        <div className="absolute top-[35%] left-1/2 -translate-x-1/2 -translate-y-1/2 w-[130%] h-[150%] pointer-events-none z-20 opacity-80 hidden md:block">
-                            <svg viewBox="0 0 400 150" className="w-full h-full overflow-visible">
-                                <ellipse cx="200" cy="75" rx="190" ry="40" fill="none" stroke="#7C3AED" strokeWidth="2" transform="rotate(-5 200 75)" />
-                            </svg>
-                        </div>
-
+                    {/* --- TITLE COMPOSITION (INTERACTIVE) --- */}
+                    <div 
+                        ref={titleRef}
+                        className="relative z-10 font-display text-center transition-transform duration-100 ease-out will-change-transform"
+                        style={{ transformStyle: 'preserve-3d' }}
+                    >
                         {/* Line 1: CREATIVE */}
-                        <h1 className="relative block text-[60px] sm:text-[90px] md:text-[150px] lg:text-[180px] font-black leading-[0.85] tracking-tighter cursor-default select-none">
-                             {/* Hard Shadow Layer */}
-                             <span className="absolute inset-0 text-[#5B21B6] translate-x-[4px] translate-y-[4px] md:translate-x-[8px] md:translate-y-[8px]" aria-hidden="true">
-                                CREATIVE
-                             </span>
-                             {/* Gradient Fill Layer with Stroke simulated via Text Shadow or WebkitStroke */}
-                             <span className="relative block text-transparent bg-clip-text bg-gradient-to-b from-[#FFFFFF] to-[#D8B4FE] [-webkit-text-stroke:2px_#5B21B6] md:[-webkit-text-stroke:3px_#5B21B6]">
-                                CREATIVE
-                             </span>
+                        <h1 style={title3DStyle} className="text-[60px] sm:text-[90px] md:text-[150px] lg:text-[180px] font-black leading-[0.85] tracking-tighter cursor-default select-none">
+                            CREATIVE
                         </h1>
 
                         {/* Line 2: DEVELOPER */}
-                        <h1 className="relative block text-[60px] sm:text-[90px] md:text-[150px] lg:text-[180px] font-black leading-[0.85] tracking-tighter cursor-default select-none mt-2 md:mt-4">
-                             <span className="absolute inset-0 text-[#5B21B6] translate-x-[4px] translate-y-[4px] md:translate-x-[8px] md:translate-y-[8px]" aria-hidden="true">
-                                DEVELOPER
-                             </span>
-                             <span className="relative block text-transparent bg-clip-text bg-gradient-to-b from-[#FFFFFF] to-[#D8B4FE] [-webkit-text-stroke:2px_#5B21B6] md:[-webkit-text-stroke:3px_#5B21B6]">
-                                DEVELOPER
-                             </span>
+                        <h1 style={title3DStyle} className="text-[60px] sm:text-[90px] md:text-[150px] lg:text-[180px] font-black leading-[0.85] tracking-tighter cursor-default select-none mt-2 md:mt-4">
+                            DEVELOPER
                         </h1>
                     </div>
                     
@@ -261,6 +275,11 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onEnter }) => {
 
       {/* --- INFINITE MENU SECTION --- */}
       <section className="relative h-[90vh] w-full bg-[#FFFBF4] border-b-2 border-[#5B21B6] overflow-hidden">
+         {/* Background Grid Added */}
+         <div className="absolute inset-0 pointer-events-none opacity-[0.05]" 
+              style={{ backgroundImage: 'linear-gradient(#5B21B6 1px, transparent 1px), linear-gradient(90deg, #5B21B6 1px, transparent 1px)', backgroundSize: '40px 40px' }} 
+         />
+
          <div className="absolute top-6 left-6 z-20 bg-white/10 backdrop-blur-md px-4 py-2 rounded-full border border-white/20 text-white text-xs font-mono uppercase tracking-widest">
             Featured Work • Drag to Explore
          </div>
@@ -277,7 +296,6 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onEnter }) => {
                       <h2 className="text-5xl md:text-7xl font-black uppercase text-[#1a1a1a]">
                         Selected Works
                       </h2>
-                      {/* Fix: Replaced undefined ArrowDownRightIcon with ArrowDownRight */}
                       <ArrowDownRight className="w-12 h-12 md:w-20 md:h-20 text-[#5B21B6] hidden md:block" />
                   </div>
               </ScrollReveal>

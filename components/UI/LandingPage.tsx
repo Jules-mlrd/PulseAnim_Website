@@ -116,9 +116,10 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onEnter }) => {
   
   // Clean 3D Extrusion Style - White text with Purple Shadow/Stroke
   const shadowColor = '#8B5CF6'; // Using a vibrant purple (Violet 500)
-  const title3DStyle = {
+  const title3DStyle: React.CSSProperties = {
     color: '#FFFFFF',
-    WebkitTextStroke: `2px ${shadowColor}`, // Defines the white letters
+    WebkitTextStroke: `3px ${shadowColor}`, // Thicker stroke for better definition
+    paintOrder: 'stroke fill', // Draw stroke behind fill to avoid internal artifacts
     textShadow: `
       1px 1px 0 ${shadowColor},
       2px 2px 0 ${shadowColor},
@@ -190,12 +191,12 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onEnter }) => {
                         style={{ transformStyle: 'preserve-3d' }}
                     >
                         {/* Line 1: CREATIVE */}
-                        <h1 style={title3DStyle} className="text-[60px] sm:text-[90px] md:text-[150px] lg:text-[180px] font-black leading-[0.85] tracking-tighter cursor-default select-none">
+                        <h1 style={title3DStyle} className="text-[60px] sm:text-[90px] md:text-[150px] lg:text-[180px] font-black leading-[0.85] tracking-tight cursor-default select-none">
                             CREATIVE
                         </h1>
 
                         {/* Line 2: DEVELOPER */}
-                        <h1 style={title3DStyle} className="text-[60px] sm:text-[90px] md:text-[150px] lg:text-[180px] font-black leading-[0.85] tracking-tighter cursor-default select-none mt-2 md:mt-4">
+                        <h1 style={title3DStyle} className="text-[60px] sm:text-[90px] md:text-[150px] lg:text-[180px] font-black leading-[0.85] tracking-tight cursor-default select-none mt-2 md:mt-4">
                             DEVELOPER
                         </h1>
                     </div>

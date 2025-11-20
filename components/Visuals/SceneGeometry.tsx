@@ -1,5 +1,6 @@
 import React, { useMemo, useRef, useState } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
+import { useTexture } from '@react-three/drei';
 import * as THREE from 'three';
 import { VisualConfig } from '../../types';
 
@@ -7,6 +8,8 @@ interface SceneGeometryProps {
   config: VisualConfig;
   analyser: AnalyserNode | null;
 }
+
+const DEFAULT_TEXTURE = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=";
 
 // "Basquiat" Palette
 const COLORS = ["#8CABD9", "#F6A7B8", "#F1EC7A", "#1D4D9F", "#F08838"];
@@ -23,27 +26,71 @@ const TRANSFORM_TYPES = [
 
 const getRandomRange = (min: number, max: number) => Math.random() * (max - min) + min;
 
+// --- Shaders for World-Space Texture Projection ---
+
+const vertexShader = `
+  varying vec2 vUv;
+  varying vec3 vWorldPos;
+  void main() {
+    vUv = uv;
+    vec4 worldPosition = modelMatrix * vec4(position, 1.0);
+    vWorldPos = worldPosition.xyz;
+    gl_Position = projectionMatrix * viewMatrix * worldPosition;
+  }
+`;
+
+const fragmentShader = `
+  uniform vec3 uColor;
+  uniform sampler2D uTexture;
+  uniform float uHasTexture;
+  
+  varying vec2 vUv;
+  varying vec3 vWorldPos;
+
+  void main() {
+    vec4 finalColor = vec4(uColor, 0.9);
+
+    if (uHasTexture > 0.5) {
+        // Planar mapping based on world XY coordinates
+        // The scene width is approx 30 units. 
+        // We map this to 0..1 UV space.
+        // Adding a small time-based shift could be cool, but let's keep it static to the world
+        // so shapes act as "windows" to the underlying image.
+        
+        vec2 uvMap = (vWorldPos.xy / 35.0) + 0.5;
+        
+        // Flip Y to match standard image orientation
+        uvMap.y = 1.0 - uvMap.y;
+        
+        vec4 texColor = texture2D(uTexture, uvMap);
+        
+        // Mix texture with original opacity
+        finalColor = texColor;
+        finalColor.a = 0.9; 
+    }
+
+    gl_FragColor = finalColor;
+  }
+`;
+
 interface GeomElementProps {
     typeIndex: number;
     config: VisualConfig;
     bassRef: React.MutableRefObject<number>;
     trebleRef: React.MutableRefObject<number>;
+    texture: THREE.Texture | null;
 }
 
-const GeomElement: React.FC<GeomElementProps> = ({ typeIndex, config, bassRef, trebleRef }) => {
+const GeomElement: React.FC<GeomElementProps> = ({ typeIndex, config, bassRef, trebleRef, texture }) => {
   const meshRef = useRef<THREE.Mesh>(null);
-  const materialRef = useRef<THREE.MeshBasicMaterial>(null);
+  const materialRef = useRef<THREE.ShaderMaterial>(null);
   
   // Assign a stable random offset for color cycling uniqueness
   const colorOffset = useMemo(() => Math.floor(Math.random() * COLORS.length), []);
   
-  // Create a target state for animation
   const createNewTarget = (idx: number) => {
       const t = TRANSFORM_TYPES[idx];
       const range = t.range * SCALAR * 1.5; 
-      
-      // Fix Z-fighting by giving distinct Z-layers based on type and randomness
-      // Large shapes in back, small in front
       const baseZ = (idx * 2); 
       
       return {
@@ -59,8 +106,14 @@ const GeomElement: React.FC<GeomElementProps> = ({ typeIndex, config, bassRef, t
   const [target, setTarget] = useState(() => createNewTarget(typeIndex));
   const [shapeType] = useState(() => Math.random() > 0.5 ? 'rect' : 'circle');
   
-  const delayRef = useRef(Math.random() * 2);
-  const timerRef = useRef(0);
+  const delayRef = useRef<number>(Math.random() * 2);
+  const timerRef = useRef<number>(0);
+  
+  const uniforms = useMemo(() => ({
+      uColor: { value: new THREE.Color(COLORS[colorOffset]) },
+      uTexture: { value: texture },
+      uHasTexture: { value: texture ? 1.0 : 0.0 }
+  }), [colorOffset, texture]);
 
   useFrame((state, delta) => {
     if (!meshRef.current || !materialRef.current) return;
@@ -68,7 +121,6 @@ const GeomElement: React.FC<GeomElementProps> = ({ typeIndex, config, bassRef, t
     const dt = delta * config.particleSpeed;
     timerRef.current += dt;
 
-    // Trigger new target position periodically
     if (timerRef.current > delayRef.current) {
         setTarget(createNewTarget(typeIndex));
         timerRef.current = 0;
@@ -77,9 +129,6 @@ const GeomElement: React.FC<GeomElementProps> = ({ typeIndex, config, bassRef, t
 
     const bass = bassRef.current;
     const treble = trebleRef.current;
-
-    // --- Motion Smoothing ---
-    // Use a cleaner lerp factor. 
     const lerpFactor = THREE.MathUtils.clamp(dt * (2.0 + bass * 3.0), 0, 1);
     
     meshRef.current.position.x = THREE.MathUtils.lerp(meshRef.current.position.x, target.x, lerpFactor);
@@ -87,28 +136,31 @@ const GeomElement: React.FC<GeomElementProps> = ({ typeIndex, config, bassRef, t
     meshRef.current.position.z = THREE.MathUtils.lerp(meshRef.current.position.z, target.z, lerpFactor);
     meshRef.current.rotation.z = THREE.MathUtils.lerp(meshRef.current.rotation.z, target.rot, lerpFactor);
 
-    // --- Scale Reactivity ---
     const targetSx = target.w;
     const targetSy = target.h;
-    // Pulse scale with Bass
     const pulse = 1.0 + (bass * 0.6 * config.distortion);
     
     meshRef.current.scale.x = THREE.MathUtils.lerp(meshRef.current.scale.x, targetSx * pulse, lerpFactor);
     meshRef.current.scale.y = THREE.MathUtils.lerp(meshRef.current.scale.y, targetSy * pulse, lerpFactor);
 
-    // --- Color Reactivity ---
-    // Cycle colors based on time + audio intensity
+    // Color Cycle Logic
     const time = state.clock.elapsedTime;
     const colorSpeed = 0.5 + (treble * 2.0);
     const cycleIndex = Math.floor(time * colorSpeed + colorOffset + (bass * 2));
-    
     const targetColorHex = COLORS[cycleIndex % COLORS.length];
     const targetCol = new THREE.Color(targetColorHex);
     
-    // Brighten on beat
     if (bass > 0.6) targetCol.offsetHSL(0, 0, 0.1);
 
-    materialRef.current.color.lerp(targetCol, 0.05); 
+    // Update Uniforms
+    materialRef.current.uniforms.uColor.value.lerp(targetCol, 0.05);
+    
+    if (texture) {
+         materialRef.current.uniforms.uTexture.value = texture;
+         materialRef.current.uniforms.uHasTexture.value = 1.0;
+    } else {
+         materialRef.current.uniforms.uHasTexture.value = 0.0;
+    }
   });
 
   return (
@@ -118,21 +170,37 @@ const GeomElement: React.FC<GeomElementProps> = ({ typeIndex, config, bassRef, t
       ) : (
         <circleGeometry args={[0.5, 32]} />
       )}
-      <meshBasicMaterial 
+      <shaderMaterial
         ref={materialRef}
-        transparent 
-        opacity={0.9} 
-        side={THREE.DoubleSide} 
+        vertexShader={vertexShader}
+        fragmentShader={fragmentShader}
+        uniforms={uniforms}
+        transparent
+        side={THREE.DoubleSide}
       />
     </mesh>
   );
 };
 
 export const SceneGeometry: React.FC<SceneGeometryProps> = ({ config, analyser }) => {
-  // Refs for audio data to avoid re-renders
-  const bassRef = useRef(0);
-  const trebleRef = useRef(0);
+  const bassRef = useRef<number>(0);
+  const trebleRef = useRef<number>(0);
+  const { viewport } = useThree();
   
+  // Load texture if url provided, else use default (or handled by null)
+  // We use the provided DEFAULT_TEXTURE just to have something valid for useTexture if imageUrl is missing
+  // but we logic gate the usage with uHasTexture in shader.
+  const textureUrl = config.imageUrl || DEFAULT_TEXTURE;
+  const texture = useTexture(textureUrl);
+
+  // Configure texture wrapping
+  useMemo(() => {
+    if (texture) {
+        texture.wrapS = THREE.MirroredRepeatWrapping;
+        texture.wrapT = THREE.MirroredRepeatWrapping;
+    }
+  }, [texture]);
+
   useFrame(() => {
     if (analyser) {
          const bufferLength = analyser.frequencyBinCount;
@@ -148,16 +216,18 @@ export const SceneGeometry: React.FC<SceneGeometryProps> = ({ config, analyser }
          const tStart = Math.floor(bufferLength * 0.7);
          for(let i=tStart; i<bufferLength; i++) tSum += data[i];
          trebleRef.current = (tSum / (bufferLength - tStart)) / 255;
-
+         
+         // Dynamic Boost
+         bassRef.current = Math.pow(bassRef.current, 1.5) * 1.5;
+         trebleRef.current = Math.pow(trebleRef.current, 1.5) * 1.5;
     } else {
         bassRef.current = 0;
         trebleRef.current = 0;
     }
   });
 
-  // Re-generate elements when complexity changes
   const elements = useMemo(() => {
-    const els = [];
+    const els: { id: number; type: number }[] = [];
     let id = 0;
     const baseCount = 50;
     const multiplier = config.complexity || 1;
@@ -167,10 +237,10 @@ export const SceneGeometry: React.FC<SceneGeometryProps> = ({ config, analyser }
     const cLines = Math.floor(15 * multiplier);
     const cSmall = Math.floor(10 * multiplier);
 
-    for(let i=0; i<cLarge; i++) els.push({ id: id++, type: 0 }); // Large
-    for(let i=0; i<cMedium; i++) els.push({ id: id++, type: 1 }); // Medium
-    for(let i=0; i<cLines; i++) els.push({ id: id++, type: 2 }); // Lines
-    for(let i=0; i<cSmall; i++) els.push({ id: id++, type: 3 }); // Small
+    for(let i=0; i<cLarge; i++) els.push({ id: id++, type: 0 });
+    for(let i=0; i<cMedium; i++) els.push({ id: id++, type: 1 });
+    for(let i=0; i<cLines; i++) els.push({ id: id++, type: 2 });
+    for(let i=0; i<cSmall; i++) els.push({ id: id++, type: 3 });
     return els;
   }, [config.complexity]);
 
@@ -178,8 +248,9 @@ export const SceneGeometry: React.FC<SceneGeometryProps> = ({ config, analyser }
 
   return (
     <>
-      {/* Dynamic Background Color */}
       <color attach="background" args={[config.backgroundColor]} />
+      
+      {/* Note: Removed Background Image component as requested */}
       
       <group scale={[groupScale, groupScale, 1]}>
         {elements.map((el) => (
@@ -189,6 +260,7 @@ export const SceneGeometry: React.FC<SceneGeometryProps> = ({ config, analyser }
                 config={config} 
                 bassRef={bassRef}
                 trebleRef={trebleRef}
+                texture={config.imageUrl ? texture : null}
             />
         ))}
       </group>

@@ -1,5 +1,6 @@
 import React, { useRef, useMemo } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
+import { useTexture } from '@react-three/drei';
 import * as THREE from 'three';
 import { VisualConfig } from '../../types';
 
@@ -7,6 +8,8 @@ interface SceneCellularProps {
   config: VisualConfig;
   analyser: AnalyserNode | null;
 }
+
+const DEFAULT_TEXTURE = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=";
 
 // --- Shader Code ---
 
@@ -225,6 +228,8 @@ const fragmentShader = `
     uniform float uTreble;
     uniform float uComplexity;
     uniform float uScale;
+    uniform sampler2D uTexture;
+    uniform float uHasTexture;
 
 	${ voronoi }
 	${ snoise3D }
@@ -248,11 +253,19 @@ const fragmentShader = `
 	void main() {
 		vec2 uv = vTexCoord;
         
+        // Store original UV for image mapping
+        vec2 imgUv = vTexCoord; 
+        
 		vec2 mo = iMouse.xy/iResolution.xy;
         if(iMouse.x == 0.0) mo = vec2(0.5);
 
 		uv -= .5;
 		uv.x *= iResolution.x/iResolution.y;
+        
+        // Adjust imgUv aspect ratio
+        imgUv -= 0.5;
+        imgUv.x *= iResolution.x/iResolution.y;
+        imgUv += 0.5;
 		
         // Scale driven by slider
 		uv *= (20.0 * uScale) - (10.0 * uScale) * sin(iTime*0.05 + uBass * 0.5);
@@ -271,7 +284,15 @@ const fragmentShader = `
 		rad -= voro.z;
 		rad = dust(uv, rad, noise, 0.15);
 		
-		gl_FragColor = vec4(Palette(vec2(rad)).rgb, 1.);
+        vec3 finalColor = Palette(vec2(rad)).rgb;
+
+        if (uHasTexture > 0.5) {
+            vec4 tex = texture2D(uTexture, imgUv);
+            // Mix voronoi patterns into the image like a biological overlay
+            finalColor = mix(tex.rgb, finalColor, 0.4 + uBass * 0.2);
+        }
+
+		gl_FragColor = vec4(finalColor, 1.);
 	}
 `;
 
@@ -287,6 +308,8 @@ const vertexShader = `
 export const SceneCellular: React.FC<SceneCellularProps> = ({ config, analyser }) => {
   const materialRef = useRef<THREE.ShaderMaterial>(null);
   const { viewport } = useThree();
+  
+  const texture = useTexture(config.imageUrl || DEFAULT_TEXTURE);
 
   useFrame((state) => {
     if (materialRef.current) {
@@ -309,6 +332,10 @@ export const SceneCellular: React.FC<SceneCellularProps> = ({ config, analyser }
          
          bass = (bSum / bRange) / 255;
          treble = (tSum / (bufferLength - mRange)) / 255;
+         
+         // Dynamic Boost
+         bass = Math.pow(bass, 1.5) * 1.4;
+         treble = Math.pow(treble, 1.5) * 1.4;
        }
 
        materialRef.current.uniforms.iTime.value = state.clock.elapsedTime * config.particleSpeed;
@@ -322,6 +349,11 @@ export const SceneCellular: React.FC<SceneCellularProps> = ({ config, analyser }
        materialRef.current.uniforms.uColorBg.value.set(config.backgroundColor);
        
        materialRef.current.uniforms.iResolution.value.set(window.innerWidth, window.innerHeight);
+
+       if (texture) {
+           materialRef.current.uniforms.uTexture.value = texture;
+           materialRef.current.uniforms.uHasTexture.value = config.imageUrl ? 1.0 : 0.0;
+       }
     }
   });
 
@@ -336,7 +368,9 @@ export const SceneCellular: React.FC<SceneCellularProps> = ({ config, analyser }
     uScale: { value: 1.0 },
     uColor1: { value: new THREE.Color(config.primaryColor) },
     uColor2: { value: new THREE.Color(config.secondaryColor) },
-    uColorBg: { value: new THREE.Color(config.backgroundColor) }
+    uColorBg: { value: new THREE.Color(config.backgroundColor) },
+    uTexture: { value: null },
+    uHasTexture: { value: 0.0 }
   }), []); 
 
   const is2D = config.viewMode === '2D';

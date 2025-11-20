@@ -65,10 +65,18 @@ export const useAudioAnalyzer = ({ isListening, sensitivity }: UseAudioAnalyzerP
     // Use the ref value for calculation
     const sens = sensitivityRef.current;
 
-    const avg = (sum / bufferLength) * sens;
-    const bass = (bassSum / bassRange) * sens;
-    const mid = (midSum / (midRange - bassRange)) * sens;
-    const treble = (trebleSum / (bufferLength - midRange)) * sens;
+    // Calculate raw averages (0-255)
+    const rawAvg = sum / bufferLength;
+    const rawBass = bassSum / bassRange;
+    const rawMid = midSum / (midRange - bassRange);
+    const rawTreble = trebleSum / (bufferLength - midRange);
+
+    // Enhance reactivity: non-linear response to emphasize peaks (loud sounds)
+    // Use a power curve to suppress noise and exaggerate loud signals
+    const avg = Math.pow(rawAvg / 255, 1.2) * 255 * sens;
+    const bass = Math.pow(rawBass / 255, 1.5) * 255 * sens * 1.2; // Extra punch for bass
+    const mid = Math.pow(rawMid / 255, 1.1) * 255 * sens;
+    const treble = Math.pow(rawTreble / 255, 1.5) * 255 * sens * 1.3; // Crisper treble
 
     setAudioData({
       frequency: dataArray,

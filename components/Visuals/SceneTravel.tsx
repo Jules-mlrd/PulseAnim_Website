@@ -188,15 +188,22 @@ const fragmentShader = `
   }
 `;
 
+const DEFAULTS = [
+  'https://raw.githubusercontent.com/ZRNOF/.ink/main/Package/Rain_Window_01.jpg',
+  'https://raw.githubusercontent.com/ZRNOF/.ink/main/Package/Tunnel_01.jpg',
+  'https://raw.githubusercontent.com/ZRNOF/.ink/main/Package/The_Dome_of_Light_02.jpg'
+];
+
 export const SceneTravel: React.FC<SceneTravelProps> = ({ config, analyser }) => {
   const materialRef = useRef<THREE.ShaderMaterial>(null);
   const { viewport } = useThree();
 
-  const [img0, img1, img2] = useTexture([
-    'https://raw.githubusercontent.com/ZRNOF/.ink/main/Package/Rain_Window_01.jpg',
-    'https://raw.githubusercontent.com/ZRNOF/.ink/main/Package/Tunnel_01.jpg',
-    'https://raw.githubusercontent.com/ZRNOF/.ink/main/Package/The_Dome_of_Light_02.jpg'
-  ]);
+  // If image is uploaded, use it for all textures to create a seamless distorted view of that image
+  const texturesToLoad = config.imageUrl 
+    ? [config.imageUrl, config.imageUrl, config.imageUrl] 
+    : DEFAULTS;
+
+  const [img0, img1, img2] = useTexture(texturesToLoad);
 
   useMemo(() => {
     [img0, img1, img2].forEach(t => {
@@ -216,6 +223,9 @@ export const SceneTravel: React.FC<SceneTravelProps> = ({ config, analyser }) =>
          let bSum = 0;
          for(let i=0; i<bRange; i++) bSum += data[i];
          bass = (bSum / bRange) / 255;
+         
+         // Dynamic Boost
+         bass = Math.pow(bass, 1.6) * 1.5;
        }
 
        materialRef.current.uniforms.iTime.value = state.clock.elapsedTime * config.particleSpeed;

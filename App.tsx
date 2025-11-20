@@ -1,4 +1,3 @@
-
 import React, { useState } from 'react';
 import { Scene } from './components/Scene';
 import { ControlPanel } from './components/UI/ControlPanel';
@@ -46,6 +45,11 @@ const App: React.FC = () => {
     startFile(file);
   };
 
+  const handleImageUpload = (file: File) => {
+    const url = URL.createObjectURL(file);
+    setConfig(prev => ({ ...prev, imageUrl: url }));
+  };
+
   const handleConfigChange = (key: keyof VisualConfig, value: any) => {
     setConfig(prev => ({ ...prev, [key]: value }));
   };
@@ -66,6 +70,7 @@ const App: React.FC = () => {
           isListening={isListening}
           onToggleListening={toggleListening}
           onFileUpload={handleFileUpload}
+          onImageUpload={handleImageUpload}
           onConfigChange={handleConfigChange}
           sensitivity={sensitivity}
           onSensitivityChange={setSensitivity}

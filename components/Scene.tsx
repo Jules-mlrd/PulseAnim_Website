@@ -8,6 +8,7 @@ import { SceneRupture } from './Visuals/SceneRupture';
 import { SceneCellular } from './Visuals/SceneCellular';
 import { SceneTravel } from './Visuals/SceneTravel';
 import { SceneGeometry } from './Visuals/SceneGeometry';
+import { SceneNeural } from './Visuals/SceneNeural';
 import { VisualConfig, VisualMode } from '../types';
 
 interface SceneProps {
@@ -20,6 +21,7 @@ const SceneContent: React.FC<SceneProps> = ({ config, analyser }) => {
   const isCellular = config.mode === VisualMode.CELLULAR;
   const isTravel = config.mode === VisualMode.TRAVEL;
   const isGeometry = config.mode === VisualMode.GEOMETRY;
+  const isNeural = config.mode === VisualMode.NEURAL;
 
   // Geometry handles its own background (Basquiat style)
   const showBackground = !isRupture && !isCellular && !isTravel && !isGeometry;
@@ -39,6 +41,7 @@ const SceneContent: React.FC<SceneProps> = ({ config, analyser }) => {
         {config.mode === VisualMode.CELLULAR && <SceneCellular config={config} analyser={analyser} />}
         {config.mode === VisualMode.TRAVEL && <SceneTravel config={config} analyser={analyser} />}
         {config.mode === VisualMode.GEOMETRY && <SceneGeometry config={config} analyser={analyser} />}
+        {config.mode === VisualMode.NEURAL && <SceneNeural config={config} analyser={analyser} />}
       </Suspense>
 
       <EffectComposer>
@@ -90,7 +93,7 @@ export const Scene: React.FC<SceneProps> = ({ config, analyser }) => {
       )}
 
       {/* Controls with Auto-Reset logic */}
-      <CameraController is3D={is3D} autoRotate={is3D && config.mode === VisualMode.LING} />
+      <CameraController is3D={is3D} autoRotate={is3D && (config.mode === VisualMode.LING || config.mode === VisualMode.NEURAL)} />
       
       <SceneContent config={config} analyser={analyser} />
     </Canvas>

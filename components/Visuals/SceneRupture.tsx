@@ -1,5 +1,6 @@
 import React, { useRef, useMemo } from 'react';
 import { useFrame } from '@react-three/fiber';
+import { useTexture } from '@react-three/drei';
 import * as THREE from 'three';
 import { VisualConfig } from '../../types';
 
@@ -7,6 +8,9 @@ interface SceneRuptureProps {
   config: VisualConfig;
   analyser: AnalyserNode | null;
 }
+
+// 1x1 transparent pixel base64 to avoid texture loading errors if imageUrl is missing
+const DEFAULT_TEXTURE = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=";
 
 // --- Shader Chunks ---
 
@@ -96,6 +100,8 @@ const fragmentShader = `
   uniform vec3 uColor1;
   uniform vec3 uColor2;
   uniform vec3 uColorBg;
+  uniform sampler2D uTexture;
+  uniform float uHasTexture;
   
   varying vec2 vUv;
 
@@ -189,6 +195,15 @@ const fragmentShader = `
     vec3 finalColor = palette(t, uColor1, uColor2, uColorBg);
     finalColor *= (1.0 + bass * 0.3);
 
+    // Texture Overlay Logic
+    if (uHasTexture > 0.5) {
+        // Map texture to the kaleidoscopic UVs (puv) for trippy effect, or just duv for distorted mirror
+        // Let's use duv for a more recognizable but distorted image
+        vec4 texColor = texture2D(uTexture, duv);
+        finalColor = mix(finalColor, texColor.rgb, 0.7); // 70% texture, 30% fractal color
+        finalColor *= (1.0 + bass * 0.2);
+    }
+
     float v = 1.0 - length(centered) * 0.8;
     finalColor *= smoothstep(0.0, 1.0, v);
 
@@ -198,6 +213,16 @@ const fragmentShader = `
 
 export const SceneRupture: React.FC<SceneRuptureProps> = ({ config, analyser }) => {
   const materialRef = useRef<THREE.ShaderMaterial>(null);
+
+  // Always call useTexture, even with default
+  const texture = useTexture(config.imageUrl || DEFAULT_TEXTURE);
+  
+  useMemo(() => {
+    if (texture) {
+      texture.wrapS = THREE.MirroredRepeatWrapping;
+      texture.wrapT = THREE.MirroredRepeatWrapping;
+    }
+  }, [texture]);
 
   useFrame((state) => {
     if (materialRef.current) {
@@ -219,6 +244,10 @@ export const SceneRupture: React.FC<SceneRuptureProps> = ({ config, analyser }) 
          }
          bass = (bSum / bRange) / 255;
          treble = (tSum / (bufferLength - mRange)) / 255;
+         
+         // Dynamic Boost
+         bass = Math.pow(bass, 1.4) * 1.4;
+         treble = Math.pow(treble, 1.4) * 1.4;
        }
 
        materialRef.current.uniforms.uTime.value = state.clock.elapsedTime * config.particleSpeed;
@@ -232,6 +261,12 @@ export const SceneRupture: React.FC<SceneRuptureProps> = ({ config, analyser }) 
        materialRef.current.uniforms.uColorBg.value.set(config.backgroundColor);
        
        materialRef.current.uniforms.uResolution.value.set(window.innerWidth, window.innerHeight);
+       
+       // Texture uniforms
+       if (texture) {
+         materialRef.current.uniforms.uTexture.value = texture;
+         materialRef.current.uniforms.uHasTexture.value = config.imageUrl ? 1.0 : 0.0;
+       }
     }
   });
 
@@ -244,7 +279,9 @@ export const SceneRupture: React.FC<SceneRuptureProps> = ({ config, analyser }) 
     uResolution: { value: new THREE.Vector2(window.innerWidth, window.innerHeight) },
     uColor1: { value: new THREE.Color(config.primaryColor) },
     uColor2: { value: new THREE.Color(config.secondaryColor) },
-    uColorBg: { value: new THREE.Color(config.backgroundColor) }
+    uColorBg: { value: new THREE.Color(config.backgroundColor) },
+    uTexture: { value: null },
+    uHasTexture: { value: 0.0 }
   }), []);
 
   return (

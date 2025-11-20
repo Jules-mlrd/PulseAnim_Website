@@ -4,7 +4,8 @@ export enum VisualMode {
   RUPTURE = 'RUPTURE',
   TRAVEL = 'TRAVEL',
   LING = 'LING',
-  GEOMETRY = 'GEOMETRY'
+  GEOMETRY = 'GEOMETRY',
+  NEURAL = 'NEURAL'
 }
 
 export interface VisualConfig {
@@ -20,6 +21,7 @@ export interface VisualConfig {
   scale: number;      // New: Controls zoom/size (0.1 to 3.0)
   description: string;
   videoUrl?: string;
+  imageUrl?: string;
 }
 
 export interface AudioData {
@@ -43,5 +45,72 @@ export const DEFAULT_CONFIG: VisualConfig = {
   complexity: 1.0,
   scale: 1.0,
   description: "Mode Cellulaire: Organique et vivant",
-  videoUrl: undefined
+  videoUrl: undefined,
+  imageUrl: undefined
 };
+
+// Fix for missing JSX types in React Three Fiber components
+// Standard HTML elements are removed to avoid conflicts with React's built-in types
+declare global {
+  namespace JSX {
+    interface IntrinsicElements {
+      // Three.js elements
+      instancedMesh: any;
+      dodecahedronGeometry: any;
+      meshPhongMaterial: any;
+      boxGeometry: any;
+      meshStandardMaterial: any;
+      ambientLight: any;
+      pointLight: any;
+      points: any;
+      pointsMaterial: any;
+      bufferGeometry: any;
+      bufferAttribute: any;
+      shaderMaterial: any;
+      mesh: any;
+      planeGeometry: any;
+      circleGeometry: any;
+      meshBasicMaterial: any;
+      group: any;
+      color: any;
+      cylinderGeometry: any;
+      ringGeometry: any;
+      sphereGeometry: any;
+      meshPhysicalMaterial: any;
+      lineSegments: any;
+      lineBasicMaterial: any;
+    }
+  }
+  
+  namespace React {
+    namespace JSX {
+      interface IntrinsicElements {
+        // Three.js elements
+        instancedMesh: any;
+        dodecahedronGeometry: any;
+        meshPhongMaterial: any;
+        boxGeometry: any;
+        meshStandardMaterial: any;
+        ambientLight: any;
+        pointLight: any;
+        points: any;
+        pointsMaterial: any;
+        bufferGeometry: any;
+        bufferAttribute: any;
+        shaderMaterial: any;
+        mesh: any;
+        planeGeometry: any;
+        circleGeometry: any;
+        meshBasicMaterial: any;
+        group: any;
+        color: any;
+        cylinderGeometry: any;
+        ringGeometry: any;
+        sphereGeometry: any;
+        meshPhysicalMaterial: any;
+        lineSegments: any;
+        lineBasicMaterial: any;
+      }
+    }
+  }
+}

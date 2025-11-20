@@ -1,7 +1,7 @@
 
 import React, { useState, useEffect } from 'react';
 import { VisualConfig, AudioData, VisualMode } from '../../types';
-import { Upload, Play, Pause, Activity, Sliders, Layout, Volume2, Zap, Maximize2, Sun, Box, Square, X, Grid, ZoomIn, LogOut } from 'lucide-react';
+import { Upload, Play, Pause, Activity, Sliders, Layout, Volume2, Zap, Maximize2, Sun, Box, Square, X, Grid, ZoomIn, LogOut, Image as ImageIcon } from 'lucide-react';
 
 interface ControlPanelProps {
   config: VisualConfig;
@@ -9,6 +9,7 @@ interface ControlPanelProps {
   isListening: boolean;
   onToggleListening: () => void;
   onFileUpload: (file: File) => void;
+  onImageUpload: (file: File) => void;
   onConfigChange: (key: keyof VisualConfig, value: any) => void;
   sensitivity: number;
   onSensitivityChange: (val: number) => void;
@@ -75,6 +76,7 @@ export const ControlPanel: React.FC<ControlPanelProps> = ({
   isListening,
   onToggleListening,
   onFileUpload,
+  onImageUpload,
   onConfigChange,
   sensitivity,
   onSensitivityChange,
@@ -90,6 +92,7 @@ export const ControlPanel: React.FC<ControlPanelProps> = ({
         case VisualMode.TRAVEL: return 'orange';
         case VisualMode.LING: return 'cyan';
         case VisualMode.GEOMETRY: return 'rose';
+        case VisualMode.NEURAL: return 'emerald';
         default: return 'gray';
     }
   };
@@ -170,6 +173,30 @@ export const ControlPanel: React.FC<ControlPanelProps> = ({
                 </button>
               </div>
 
+               <div className="space-y-3">
+                  <label className="text-xs font-bold text-gray-500 uppercase tracking-widest">Contenu Visuel</label>
+                  <label className={`flex flex-row items-center justify-between p-4 rounded-xl bg-gray-800/40 border border-white/5 hover:bg-gray-800/60 cursor-pointer transition-all group`}>
+                    <div className="flex items-center gap-3">
+                         <div className={`p-2 rounded-lg bg-white/5 text-${colorClass}-400 group-hover:bg-white/10 transition-colors`}>
+                             <ImageIcon size={20} />
+                         </div>
+                         <div className="flex flex-col">
+                             <span className="text-xs font-bold text-gray-200 group-hover:text-white transition-colors">Image de Fond / Texture</span>
+                             <span className="text-[10px] text-gray-500">Appliquer aux scènes</span>
+                         </div>
+                    </div>
+                    <div className="px-3 py-1 rounded bg-white/5 text-[10px] font-mono text-gray-400 border border-white/5 group-hover:border-white/20">
+                        UPLOAD
+                    </div>
+                    <input 
+                      type="file" 
+                      accept="image/*" 
+                      className="hidden"
+                      onChange={(e) => e.target.files?.[0] && onImageUpload(e.target.files[0])} 
+                    />
+                  </label>
+               </div>
+
               <div className="space-y-3">
                 <label className="text-xs font-bold text-gray-500 uppercase tracking-widest">Thèmes Visuels</label>
                 <div className="grid grid-cols-1 gap-3">
@@ -179,6 +206,7 @@ export const ControlPanel: React.FC<ControlPanelProps> = ({
                     { mode: VisualMode.TRAVEL, label: 'Voyage', desc: 'Immersion Abstraite', color: 'orange' },
                     { mode: VisualMode.LING, label: 'Esprit (Ling)', desc: 'Particules éthérées', color: 'cyan' },
                     { mode: VisualMode.GEOMETRY, label: 'Géométrie', desc: 'Art Basquiat / p5.js', color: 'rose' },
+                    { mode: VisualMode.NEURAL, label: 'Neural', desc: 'Réseau Connecté 3D', color: 'emerald' },
                   ].map((theme) => (
                     <button
                       key={theme.mode}

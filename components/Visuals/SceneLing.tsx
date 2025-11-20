@@ -212,6 +212,11 @@ export const SceneLing: React.FC<SceneLingProps> = ({ config, analyser }) => {
          bass = (bSum / bRange) / 255;
          mid = (mSum / (mRange - bRange)) / 255;
          treble = (tSum / (bufferLength - mRange)) / 255;
+         
+         // Dynamic boost for visuals
+         bass = Math.pow(bass, 1.5) * 1.5;
+         mid = Math.pow(mid, 1.2);
+         treble = Math.pow(treble, 1.5) * 1.5;
        }
 
        materialRef.current.uniforms.uTime.value = state.clock.elapsedTime;

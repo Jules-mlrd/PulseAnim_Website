@@ -10,8 +10,8 @@ const visualConfigSchema: Schema = {
   properties: {
     mode: {
       type: Type.STRING,
-      enum: [VisualMode.CELLULAR, VisualMode.RUPTURE, VisualMode.TRAVEL, VisualMode.LING, VisualMode.GEOMETRY],
-      description: "Select 'CELLULAR' for organic/cells, 'RUPTURE' for fractal/chaos, 'TRAVEL' for abstract/tunnel, 'LING' for spiritual/cloudy, or 'GEOMETRY' for flat geometric/Basquiat art style.",
+      enum: [VisualMode.CELLULAR, VisualMode.RUPTURE, VisualMode.TRAVEL, VisualMode.LING, VisualMode.GEOMETRY, VisualMode.NEURAL],
+      description: "Select 'CELLULAR' for organic/cells, 'RUPTURE' for fractal/chaos, 'TRAVEL' for abstract/tunnel, 'LING' for spiritual/cloudy, 'GEOMETRY' for flat geometric/Basquiat art style, or 'NEURAL' for 3D connected brain/network nodes.",
     },
     viewMode: {
       type: Type.STRING,
@@ -71,6 +71,7 @@ export const generateVisualConfig = async (prompt: string): Promise<VisualConfig
       - TRAVEL: A dream-like journey morphing between abstract textures/images. Good for cinematic, deep, or hallucination themes.
       - LING: A spiritual, flowing cloud of particles. Good for soft, ethereal, or ghostly themes.
       - GEOMETRY: A flat, abstract geometric art style (Basquiat-inspired). Moving rectangles and ellipses. Good for artsy, retro, or modern design themes.
+      - NEURAL: A 3D connected point cloud network. Good for sci-fi, brain, AI, or data-visualization themes.
 
       Interpret colors, speed, and complexity based on the prompt.`,
       config: {

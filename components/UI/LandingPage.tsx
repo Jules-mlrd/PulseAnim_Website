@@ -1,7 +1,6 @@
 
 import React, { useEffect, useRef, useState, ReactNode } from 'react';
-import { ArrowRight, Music, Box, Monitor, Code, ChevronDown, Linkedin, MousePointer2 } from 'lucide-react';
-import { LiquidChrome } from './LiquidChrome';
+import { ArrowRight, ArrowUpRight, Mail, Star, Trophy, Eye, MousePointer2, Globe, Code, Box, Monitor, Music, ChevronDown } from 'lucide-react';
 import InfiniteMenu from './InfiniteMenu';
 
 interface LandingPageProps {
@@ -12,26 +11,26 @@ const menuItems = [
   {
     image: 'https://picsum.photos/300/300?grayscale',
     link: 'https://google.com/',
-    title: 'Item 1',
-    description: 'This is pretty cool, right?'
+    title: 'Audio Viz',
+    description: 'Real-time Frequency Analysis'
   },
   {
     image: 'https://picsum.photos/400/400?grayscale',
     link: 'https://google.com/',
-    title: 'Item 2',
-    description: 'This is pretty cool, right?'
+    title: '3D Shaders',
+    description: 'WebGL Experiments'
   },
   {
     image: 'https://picsum.photos/500/500?grayscale',
     link: 'https://google.com/',
-    title: 'Item 3',
-    description: 'This is pretty cool, right?'
+    title: 'UI Design',
+    description: 'Interface Animation'
   },
   {
     image: 'https://picsum.photos/600/600?grayscale',
     link: 'https://google.com/',
-    title: 'Item 4',
-    description: 'This is pretty cool, right?'
+    title: 'Gen AI',
+    description: 'LLM Integration'
   }
 ];
 
@@ -65,305 +64,271 @@ const ScrollReveal = ({ children, delay = 0 }: { children?: ReactNode, delay?: n
   );
 };
 
+// Pixel Art SVG Icons
+const PixelStar = ({ className }: { className?: string }) => (
+  <svg viewBox="0 0 24 24" fill="none" className={className} xmlns="http://www.w3.org/2000/svg">
+     <path d="M12 2L14 9H21L16 13L18 20L12 16L6 20L8 13L3 9H10L12 2Z" fill="#FFD700" stroke="black" strokeWidth="2" strokeLinejoin="round" />
+  </svg>
+);
+
+const PixelCursor = ({ className }: { className?: string }) => (
+  <svg viewBox="0 0 24 24" fill="none" className={className} xmlns="http://www.w3.org/2000/svg">
+    <path d="M5.5 3.5L5.5 20.5L9.5 16.5L13.5 21.5L16.5 19.5L12.5 14.5L18.5 14.5L5.5 3.5Z" fill="white" stroke="black" strokeWidth="2"/>
+  </svg>
+);
+
+const OrbitPath = () => (
+  <svg className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[140%] h-[140%] pointer-events-none z-0 opacity-40" viewBox="0 0 400 200" xmlns="http://www.w3.org/2000/svg">
+    <ellipse cx="200" cy="100" rx="180" ry="60" fill="none" stroke="black" strokeWidth="1" strokeDasharray="5 5" transform="rotate(-15 200 100)" />
+  </svg>
+);
+
 export const LandingPage: React.FC<LandingPageProps> = ({ onEnter }) => {
   return (
-    <div className="absolute inset-0 z-50 text-gray-900 overflow-y-auto overflow-x-hidden font-sans selection:bg-cyan-500 selection:text-white scroll-smooth custom-scrollbar">
+    <div className="absolute inset-0 z-50 bg-[#FDF9F3] text-[#1a1a1a] overflow-y-auto overflow-x-hidden font-sans selection:bg-purple-400 selection:text-white scroll-smooth custom-scrollbar">
       
-      {/* Background Container */}
-      <div className="fixed inset-0 z-[-1]">
-        {/* Base Layer */}
-        <div className="absolute inset-0 bg-white" />
-        
-        {/* Liquid Chrome Effect */}
-        <LiquidChrome 
-            baseColor={[0.5, 0.6, 0.7]}
-            speed={0.2}
-            amplitude={0.4}
-            frequencyX={2}
-            frequencyY={2}
-            interactive={true}
-            className="absolute inset-0 w-full h-full opacity-40" 
-        />
-      </div>
-
       {/* --- HEADER --- */}
-      <header className="fixed top-0 left-0 w-full p-6 md:px-12 flex justify-between items-center z-50">
-         <div className="flex flex-col group cursor-pointer">
-             <h2 className="text-sm font-black tracking-[0.3em] uppercase text-gray-900 group-hover:text-cyan-600 transition-colors">JULES MILARD</h2>
-             <span className="text-[9px] text-gray-500 font-mono tracking-widest">PORTFOLIO 2025 • DIGITAL ENGINEER</span>
+      <header className="fixed top-0 left-0 w-full p-6 md:px-12 flex justify-between items-center z-50 mix-blend-darken">
+         {/* Logo / Initials */}
+         <div className="w-10 h-10 bg-black text-[#FDF9F3] flex items-center justify-center font-black text-sm border-2 border-transparent hover:bg-purple-600 hover:border-black transition-colors cursor-pointer shadow-[4px_4px_0px_rgba(0,0,0,0.2)]">
+            JM
          </div>
-         <button onClick={onEnter} className="hidden md:flex items-center gap-2 text-xs font-bold text-gray-800 hover:text-cyan-600 transition-colors uppercase tracking-widest border border-black/10 hover:border-cyan-600 px-4 py-2 rounded-full backdrop-blur-md bg-white/30">
-             Accès Portfolio <ArrowRight size={14} />
+
+         {/* Nav */}
+         <nav className="hidden md:flex items-center gap-8">
+            {['About', 'Archive', 'Speaking', 'Blogs', 'Contact'].map((item) => (
+                <button key={item} className="text-xs font-bold uppercase tracking-widest hover:text-purple-600 hover:underline decoration-2 underline-offset-4 transition-all">
+                    {item}
+                </button>
+            ))}
+         </nav>
+         
+         {/* Mobile Menu Button (placeholder) */}
+         <button className="md:hidden text-xs font-bold uppercase border-2 border-black px-3 py-1 rounded-sm">
+            Menu
          </button>
       </header>
 
-      {/* --- SECTION 1: HERO (ARTISTIC & 3D) --- */}
-      <section className="relative h-screen flex flex-col justify-center items-center overflow-hidden z-10">
+      {/* --- HERO SECTION --- */}
+      <section className="relative min-h-screen flex flex-col justify-center items-center overflow-hidden pt-20">
          
-         <div className="relative z-10 text-center px-6 max-w-7xl mx-auto w-full">
+         {/* Background Grid */}
+         <div className="absolute inset-0 pointer-events-none opacity-[0.03]" 
+              style={{ backgroundImage: 'linear-gradient(#000 1px, transparent 1px), linear-gradient(90deg, #000 1px, transparent 1px)', backgroundSize: '40px 40px' }} 
+         />
+
+         {/* Decor elements */}
+         <OrbitPath />
+         
+         {/* Floating Elements */}
+         <div className="absolute top-1/4 left-[15%] animate-bounce duration-[3000ms]">
+            <PixelStar className="w-12 h-12 drop-shadow-[4px_4px_0_rgba(0,0,0,1)] rotate-[-15deg]" />
+         </div>
+         <div className="absolute bottom-1/3 right-[15%] animate-bounce duration-[4000ms]">
+            <PixelCursor className="w-16 h-16 drop-shadow-[4px_4px_0_rgba(0,0,0,1)] rotate-[15deg]" />
+         </div>
+         <div className="absolute top-1/3 right-[20%] opacity-60">
+             <div className="w-4 h-4 bg-purple-500 border border-black shadow-[2px_2px_0_black]"></div>
+         </div>
+         <div className="absolute bottom-1/4 left-[25%] opacity-60">
+             <div className="w-6 h-6 rounded-full border-2 border-black flex items-center justify-center bg-white shadow-[3px_3px_0_black]">
+                <div className="w-2 h-2 bg-black rounded-full animate-ping" />
+             </div>
+         </div>
+
+         <div className="relative z-10 text-center px-6">
             <ScrollReveal>
-                <div className="mb-6 flex items-center justify-center gap-4">
-                    <span className="h-[1px] w-12 bg-cyan-600/50"></span>
-                    <span className="text-cyan-600 font-mono text-xs tracking-[0.5em] uppercase">Creative Technologist</span>
-                    <span className="h-[1px] w-12 bg-cyan-600/50"></span>
-                </div>
+                <h2 className="text-sm md:text-base font-bold tracking-[0.3em] uppercase mb-6 text-gray-500 flex items-center justify-center gap-3">
+                   <span className="w-8 h-[2px] bg-gray-400"></span>
+                   Jules Milard
+                   <span className="w-8 h-[2px] bg-gray-400"></span>
+                </h2>
             </ScrollReveal>
 
             <ScrollReveal delay={100}>
-                <div className="mb-8 relative flex items-center justify-center hover:scale-[1.02] transition-transform duration-500 ease-out">
-                     <h1 className="text-6xl md:text-9xl font-black tracking-tighter text-gray-900 drop-shadow-sm mix-blend-darken">
-                        DIGITAL PORTFOLIO
-                     </h1>
+                <div className="relative">
+                    <h1 className="text-6xl md:text-9xl font-black tracking-tighter leading-[0.9] select-none">
+                        <span className="block text-transparent bg-clip-text bg-gradient-to-b from-[#E9D5FF] to-[#A855F7] [-webkit-text-stroke:2px_black] drop-shadow-[6px_6px_0_rgba(0,0,0,1)] hover:translate-x-1 hover:translate-y-1 hover:drop-shadow-[2px_2px_0_rgba(0,0,0,1)] transition-all duration-200 cursor-default">
+                            CREATIVE
+                        </span>
+                        <span className="block text-transparent bg-clip-text bg-gradient-to-b from-[#E9D5FF] to-[#A855F7] [-webkit-text-stroke:2px_black] drop-shadow-[6px_6px_0_rgba(0,0,0,1)] hover:translate-x-1 hover:translate-y-1 hover:drop-shadow-[2px_2px_0_rgba(0,0,0,1)] transition-all duration-200 cursor-default">
+                            DEVELOPER
+                        </span>
+                    </h1>
+                    
+                    {/* Tag */}
+                    <div className="absolute -right-4 top-0 rotate-[15deg] bg-[#FFD700] border-2 border-black px-3 py-1 shadow-[4px_4px_0_black] hidden md:block">
+                        <span className="text-xs font-black uppercase">Open to work</span>
+                    </div>
                 </div>
             </ScrollReveal>
 
             <ScrollReveal delay={200}>
-                <p className="text-sm md:text-lg text-gray-600 font-light max-w-2xl mx-auto leading-relaxed tracking-wide py-4 rounded-xl backdrop-blur-sm bg-white/10">
-                   Fusionner l'ingénierie logicielle et l'art génératif pour créer des expériences web immersives et sensorielles.
+                <p className="mt-12 text-base md:text-xl text-gray-700 font-medium max-w-2xl mx-auto leading-relaxed">
+                   Sculpting digital spaces with <span className="bg-purple-200 px-1 border border-black/10 rounded-sm">code</span> and <span className="bg-yellow-200 px-1 border border-black/10 rounded-sm">art</span>. 
+                   <br className="hidden md:block"/>
+                   Focusing on WebGL, React Three Fiber & Interactive UI.
                 </p>
             </ScrollReveal>
 
             <ScrollReveal delay={300}>
-                <div className="mt-12 flex flex-col items-center gap-4">
+                <div className="mt-12 flex flex-col md:flex-row items-center justify-center gap-6">
                      <button 
                         onClick={onEnter}
-                        className="group relative px-10 py-4 bg-black text-white overflow-hidden rounded-full transition-all hover:scale-105 hover:shadow-[0_0_30px_rgba(0,0,0,0.2)] shadow-xl"
+                        className="group relative px-8 py-4 bg-black text-white border-2 border-black shadow-[6px_6px_0_#A855F7] hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-[4px_4px_0_#A855F7] active:translate-x-[6px] active:translate-y-[6px] active:shadow-none transition-all"
                     >
-                        <div className="absolute inset-0 w-full h-full bg-cyan-500 translate-y-full group-hover:translate-y-0 transition-transform duration-300 ease-in-out" />
-                        <div className="relative flex items-center gap-3 font-bold tracking-[0.2em] uppercase text-xs group-hover:text-white transition-colors">
-                            <span>Explorer l'Expérience</span>
-                            <ArrowRight size={14} className="group-hover:translate-x-1 transition-transform" />
+                        <div className="flex items-center gap-3 font-bold tracking-widest uppercase text-sm">
+                            <span>Enter Experience</span>
+                            <ArrowRight size={16} className="group-hover:translate-x-1 transition-transform" />
                         </div>
                     </button>
-                    <span className="text-[10px] text-gray-400 font-mono uppercase animate-pulse">Scroll pour découvrir</span>
+                    
+                    <button className="px-8 py-4 bg-white text-black border-2 border-black shadow-[6px_6px_0_rgba(0,0,0,0.1)] hover:shadow-[6px_6px_0_rgba(0,0,0,0.2)] hover:-translate-y-1 transition-all font-bold uppercase text-sm tracking-widest">
+                        View Resume
+                    </button>
                 </div>
             </ScrollReveal>
          </div>
 
-         <div className="absolute bottom-10 left-1/2 -translate-x-1/2 text-gray-400">
-            <ChevronDown size={24} className="animate-bounce" />
+         <div className="absolute bottom-8 left-1/2 -translate-x-1/2 text-gray-400 flex flex-col items-center gap-2">
+            <span className="text-[10px] uppercase tracking-widest font-bold">Scroll</span>
+            <ChevronDown size={20} className="animate-bounce" />
         </div>
       </section>
 
-      {/* --- SECTION 2: VISION (Minimalist) --- */}
-      <section className="relative py-32 px-6 md:px-24 z-10">
-         <div className="max-w-4xl mx-auto">
-            <ScrollReveal>
-                <div className="flex items-start gap-8">
-                    <div className="hidden md:block text-xs font-mono text-gray-400 -rotate-90 mt-4 whitespace-nowrap origin-bottom-right">
-                        MANIFESTO 2025
-                    </div>
-                    <div>
-                        <h3 className="text-sm font-mono text-cyan-600 mb-8 tracking-widest">01. LA VISION</h3>
-                        <p className="text-3xl md:text-5xl font-light leading-[1.2] text-gray-900 drop-shadow-sm">
-                            "Je ne code pas seulement des sites web, je sculpte des <span className="text-cyan-600 font-medium relative inline-block">
-                                espaces numériques
-                                <span className="absolute bottom-0 left-0 w-full h-[2px] bg-cyan-600/30"></span>
-                            </span>. Mon approche combine la rigueur de l'ingénieur et la sensibilité de l'artiste pour transformer le code en émotion."
-                        </p>
-                        
-                        <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mt-16 border-t border-black/10 pt-8 bg-white/30 backdrop-blur-sm p-8 rounded-xl shadow-sm">
-                            {[
-                                { title: 'Interactivité', desc: 'Au-delà du clic, le mouvement et la réaction.' },
-                                { title: 'Immersion', desc: 'WebGL et 3D pour une profondeur spatiale.' },
-                                { title: 'Performance', desc: 'Optimisation technique sans compromis visuel.' }
-                            ].map((item, i) => (
-                                <div key={i}>
-                                    <h4 className="text-lg font-bold text-gray-900 mb-2">{item.title}</h4>
-                                    <p className="text-sm text-gray-600">{item.desc}</p>
-                                </div>
-                            ))}
-                        </div>
-                    </div>
-                </div>
-            </ScrollReveal>
+      {/* --- MANIFESTO SECTION --- */}
+      <section className="py-24 px-6 md:px-24 border-y-2 border-black bg-white">
+         <div className="max-w-6xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-16 items-center">
+             <ScrollReveal>
+                 <div className="relative">
+                     <div className="absolute -top-8 -left-8 w-16 h-16 bg-purple-200 rounded-full mix-blend-multiply filter blur-xl"></div>
+                     <div className="absolute -bottom-8 -right-8 w-24 h-24 bg-yellow-200 rounded-full mix-blend-multiply filter blur-xl"></div>
+                     <h3 className="text-4xl md:text-6xl font-black leading-tight relative z-10">
+                         THE GAP BETWEEN <br/>
+                         <span className="text-transparent bg-clip-text bg-gradient-to-r from-purple-600 to-blue-600">DESIGN</span> & 
+                         <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-600 to-purple-600"> ENGINEERING</span>
+                     </h3>
+                 </div>
+             </ScrollReveal>
+             
+             <ScrollReveal delay={100}>
+                 <div className="space-y-6 text-lg font-medium text-gray-700">
+                     <p>
+                         I don't just write code; I build immersive ecosystems. My work bridges the technical reliability of engineering with the emotive power of design.
+                     </p>
+                     <div className="grid grid-cols-2 gap-4 mt-8">
+                         <div className="p-4 border-2 border-black bg-[#FDF9F3] shadow-[4px_4px_0_black]">
+                             <Box className="mb-2 text-purple-600" />
+                             <h4 className="font-bold">3D & WebGL</h4>
+                         </div>
+                         <div className="p-4 border-2 border-black bg-[#FDF9F3] shadow-[4px_4px_0_black]">
+                             <Code className="mb-2 text-purple-600" />
+                             <h4 className="font-bold">Creative Dev</h4>
+                         </div>
+                     </div>
+                 </div>
+             </ScrollReveal>
          </div>
       </section>
 
-      {/* --- NEW SECTION: INFINITE MENU GALLERY --- */}
-      <section className="relative h-[800px] w-full z-10 bg-transparent overflow-hidden">
+      {/* --- INFINITE MENU SECTION (Preserved) --- */}
+      {/* Encapsulated in a darker container to make the 3D standout as a "gallery" feature */}
+      <section className="relative h-[90vh] w-full bg-[#0a0a0a] border-b-2 border-black overflow-hidden">
+         <div className="absolute top-6 left-6 z-20 bg-white/10 backdrop-blur-md px-4 py-2 rounded-full border border-white/20 text-white text-xs font-mono uppercase tracking-widest">
+            Interactive Gallery • Drag to Explore
+         </div>
          <div className="absolute inset-0">
             <InfiniteMenu items={menuItems} />
          </div>
       </section>
 
-      {/* --- SECTION 3: PROJECTS (3D Cards) --- */}
-      <section className="relative py-24 px-6 md:px-24 z-10 bg-white/30 border-y border-black/5 backdrop-blur-md">
-          <div className="max-w-7xl mx-auto">
+      {/* --- PROJECTS LIST --- */}
+      <section className="py-32 px-6 md:px-24 bg-[#FDF9F3] relative overflow-hidden">
+          {/* Decor */}
+          <div className="absolute right-0 top-20 w-64 h-64 bg-purple-300 rounded-full blur-3xl opacity-20 pointer-events-none"></div>
+
+          <div className="max-w-5xl mx-auto">
               <ScrollReveal>
-                  <div className="flex flex-col md:flex-row items-end justify-between mb-20">
-                      <div>
-                        <h3 className="text-sm font-mono text-cyan-600 mb-4 tracking-widest">02. SÉLECTION</h3>
-                        <h2 className="text-6xl md:text-8xl font-black text-gray-900">
-                            PROJETS
-                        </h2>
-                      </div>
-                      <button onClick={onEnter} className="mt-8 md:mt-0 group flex items-center gap-2 text-sm font-bold border-b border-gray-900 pb-1 hover:text-cyan-600 hover:border-cyan-600 transition-all text-gray-900">
-                          Voir tout <ArrowRight size={16} className="group-hover:translate-x-2 transition-transform" />
-                      </button>
+                  <div className="flex items-center justify-between mb-20">
+                      <h2 className="text-5xl md:text-7xl font-black uppercase text-black">
+                        Selected Works
+                      </h2>
+                      <ArrowDownRightIcon className="w-12 h-12 md:w-20 md:h-20 text-purple-600 hidden md:block" />
                   </div>
               </ScrollReveal>
 
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-10 perspective-1000">
-                  {/* Card 1 */}
-                  <ScrollReveal delay={0}>
-                    <div className="group relative h-full p-8 rounded-2xl bg-white/80 border border-black/5 shadow-xl hover:border-cyan-500/40 transition-all duration-500 hover:-translate-y-2 hover:shadow-[0_20px_50px_-10px_rgba(6,182,212,0.1)] overflow-hidden">
-                        <div className="absolute inset-0 bg-cyan-50 opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
-                        
-                        <div className="relative z-10">
-                            <div className="flex justify-between items-start mb-10">
-                                <div className="p-3 bg-gray-50 rounded-lg border border-black/5 text-cyan-600 group-hover:text-white group-hover:bg-cyan-500 transition-all duration-300">
-                                    <Music size={24} />
+              <div className="space-y-8">
+                  {[
+                    { title: 'PulseAnim', cat: 'Audio Visualizer', icon: Music, color: 'bg-purple-100' },
+                    { title: 'VibeSync', cat: 'WebGL Experience', icon: Globe, color: 'bg-blue-100' },
+                    { title: 'Neon UI', cat: 'Interface Kit', icon: Monitor, color: 'bg-pink-100' }
+                  ].map((project, i) => (
+                      <ScrollReveal key={i} delay={i * 100}>
+                          <div onClick={onEnter} className="group relative cursor-pointer bg-white border-2 border-black p-8 shadow-[8px_8px_0_#e5e7eb] hover:shadow-[8px_8px_0_#A855F7] hover:-translate-y-1 transition-all duration-300 flex flex-col md:flex-row md:items-center justify-between gap-6">
+                                <div className="flex items-center gap-6">
+                                    <div className={`p-4 border-2 border-black ${project.color} shadow-[4px_4px_0_black]`}>
+                                        <project.icon size={24} className="text-black" />
+                                    </div>
+                                    <div>
+                                        <h3 className="text-2xl md:text-3xl font-black uppercase">{project.title}</h3>
+                                        <p className="font-mono text-xs text-gray-500 uppercase tracking-widest mt-1">{project.cat}</p>
+                                    </div>
                                 </div>
-                                <span className="text-[10px] font-mono border border-black/10 px-2 py-1 rounded-full text-gray-500 bg-white/90">WEB AUDIO API</span>
-                            </div>
-                            
-                            <h4 className="text-3xl font-bold mb-4 text-gray-900 group-hover:text-cyan-700 transition-colors">Visualiseur Audio Réactif</h4>
-                            <p className="text-gray-500 text-sm leading-relaxed mb-8">
-                                Une expérience synesthésique où le son sculpte la matière numérique. Analyse de fréquences en temps réel pilotant des systèmes de particules complexes.
-                            </p>
-
-                            <div className="flex items-center gap-4 text-xs font-bold uppercase tracking-widest text-gray-400 group-hover:text-cyan-700 transition-colors">
-                                <span>Découvrir</span>
-                                <div className="h-[1px] w-12 bg-gray-200 group-hover:bg-cyan-500 transition-colors" />
-                            </div>
-                        </div>
-                    </div>
-                  </ScrollReveal>
-
-                  {/* Card 2 */}
-                  <ScrollReveal delay={100}>
-                    <div className="group relative h-full p-8 rounded-2xl bg-white/80 border border-black/5 shadow-xl hover:border-purple-500/40 transition-all duration-500 hover:-translate-y-2 hover:shadow-[0_20px_50px_-10px_rgba(168,85,247,0.1)] overflow-hidden">
-                        <div className="absolute inset-0 bg-purple-50 opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
-                        
-                        <div className="relative z-10">
-                            <div className="flex justify-between items-start mb-10">
-                                <div className="p-3 bg-gray-50 rounded-lg border border-black/5 text-purple-600 group-hover:text-white group-hover:bg-purple-500 transition-all duration-300">
-                                    <Box size={24} />
+                                <div className="flex items-center gap-4 opacity-0 group-hover:opacity-100 transition-opacity">
+                                    <span className="font-bold text-sm uppercase">View Project</span>
+                                    <div className="bg-black text-white p-2 rounded-full">
+                                        <ArrowUpRight size={20} />
+                                    </div>
                                 </div>
-                                <span className="text-[10px] font-mono border border-black/10 px-2 py-1 rounded-full text-gray-500 bg-white/90">THREE.JS / WEBGL</span>
-                            </div>
-                            
-                            <h4 className="text-3xl font-bold mb-4 text-gray-900 group-hover:text-purple-700 transition-colors">3D Interactive & Shaders</h4>
-                            <p className="text-gray-500 text-sm leading-relaxed mb-8">
-                                Exploration des frontières du WebGL. Création de scènes 3D performantes, shaders GLSL personnalisés et interactions physiques.
-                            </p>
-
-                            <div className="flex items-center gap-4 text-xs font-bold uppercase tracking-widest text-gray-400 group-hover:text-purple-700 transition-colors">
-                                <span>Découvrir</span>
-                                <div className="h-[1px] w-12 bg-gray-200 group-hover:bg-purple-500 transition-colors" />
-                            </div>
-                        </div>
-                    </div>
-                  </ScrollReveal>
-
-                  {/* Card 3 */}
-                  <ScrollReveal delay={200}>
-                    <div className="group relative h-full p-8 rounded-2xl bg-white/80 border border-black/5 shadow-xl hover:border-pink-500/40 transition-all duration-500 hover:-translate-y-2 hover:shadow-[0_20px_50px_-10px_rgba(236,72,153,0.1)] overflow-hidden">
-                        <div className="absolute inset-0 bg-pink-50 opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
-                        
-                        <div className="relative z-10">
-                            <div className="flex justify-between items-start mb-10">
-                                <div className="p-3 bg-gray-50 rounded-lg border border-black/5 text-pink-600 group-hover:text-white group-hover:bg-pink-500 transition-all duration-300">
-                                    <Monitor size={24} />
-                                </div>
-                                <span className="text-[10px] font-mono border border-black/10 px-2 py-1 rounded-full text-gray-500 bg-white/90">UI / UX DESIGN</span>
-                            </div>
-                            
-                            <h4 className="text-3xl font-bold mb-4 text-gray-900 group-hover:text-pink-700 transition-colors">Design Interfaces Animées</h4>
-                            <p className="text-gray-500 text-sm leading-relaxed mb-8">
-                                Micro-interactions soignées et storytelling visuel. Une approche où chaque pixel compte et chaque transition raconte une histoire.
-                            </p>
-
-                            <div className="flex items-center gap-4 text-xs font-bold uppercase tracking-widest text-gray-400 group-hover:text-pink-700 transition-colors">
-                                <span>Découvrir</span>
-                                <div className="h-[1px] w-12 bg-gray-200 group-hover:bg-pink-500 transition-colors" />
-                            </div>
-                        </div>
-                    </div>
-                  </ScrollReveal>
-
-                  {/* Card 4 */}
-                  <ScrollReveal delay={300}>
-                    <div className="group relative h-full p-8 rounded-2xl bg-white/80 border border-black/5 shadow-xl hover:border-yellow-500/40 transition-all duration-500 hover:-translate-y-2 hover:shadow-[0_20px_50px_-10px_rgba(234,179,8,0.1)] overflow-hidden">
-                        <div className="absolute inset-0 bg-yellow-50 opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
-                        
-                        <div className="relative z-10">
-                            <div className="flex justify-between items-start mb-10">
-                                <div className="p-3 bg-gray-50 rounded-lg border border-black/5 text-yellow-600 group-hover:text-white group-hover:bg-yellow-500 transition-all duration-300">
-                                    <Code size={24} />
-                                </div>
-                                <span className="text-[10px] font-mono border border-black/10 px-2 py-1 rounded-full text-gray-500 bg-white/90">R&D / TECH</span>
-                            </div>
-                            
-                            <h4 className="text-3xl font-bold mb-4 text-gray-900 group-hover:text-yellow-700 transition-colors">Expérimentations & IA</h4>
-                            <p className="text-gray-500 text-sm leading-relaxed mb-8">
-                                Laboratoire créatif intégrant les dernières technologies : IA générative (Gemini), WebGPU et algorithmes procéduraux.
-                            </p>
-
-                            <div className="flex items-center gap-4 text-xs font-bold uppercase tracking-widest text-gray-400 group-hover:text-yellow-700 transition-colors">
-                                <span>Découvrir</span>
-                                <div className="h-[1px] w-12 bg-gray-200 group-hover:bg-yellow-500 transition-colors" />
-                            </div>
-                        </div>
-                    </div>
-                  </ScrollReveal>
+                          </div>
+                      </ScrollReveal>
+                  ))}
               </div>
           </div>
       </section>
 
-      {/* --- SECTION 4: CTA --- */}
-      <section className="relative py-32 px-6 bg-black text-white z-10 overflow-hidden">
-         {/* Decorational Circle */}
-         <div className="absolute -top-24 -right-24 w-96 h-96 bg-cyan-500/20 rounded-full blur-3xl pointer-events-none"></div>
-         
-         <div className="max-w-5xl mx-auto text-center relative z-10">
-            <ScrollReveal>
-                <h2 className="text-4xl md:text-7xl font-black mb-8 tracking-tight uppercase leading-tight text-white">
-                    Prêt à <span className="text-cyan-400">casser</span><br/> les codes ?
-                </h2>
-                <p className="text-xl leading-relaxed font-medium text-gray-400 max-w-2xl mx-auto mb-12">
-                    L'expérience ne fait que commencer. Plongez dans mon portfolio interactif pour découvrir comment le code prend vie.
-                </p>
-                <button 
-                    onClick={onEnter}
-                    className="px-12 py-6 bg-white text-black rounded-full text-sm font-bold tracking-[0.2em] uppercase hover:bg-cyan-400 hover:text-white hover:scale-105 transition-all duration-300 shadow-2xl"
-                >
-                    Entrer dans la Matrix
-                </button>
-            </ScrollReveal>
-         </div>
-      </section>
-
       {/* --- FOOTER --- */}
-      <footer className="relative py-20 px-6 z-20 bg-white border-t border-black/5">
-          <ScrollReveal>
-              <div className="flex flex-col md:flex-row justify-between items-center gap-8">
-                  <div className="text-center md:text-left">
-                      <h3 className="text-2xl font-bold text-gray-900 tracking-widest uppercase mb-2">Jules Milard</h3>
-                      <p className="text-gray-400 text-xs font-mono">© 2025 DESIGNED & CODED WITH PASSION</p>
-                  </div>
+      <footer className="bg-black text-[#FDF9F3] py-20 px-6 md:px-12 border-t-2 border-black">
+          <div className="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-start gap-12">
+              <div className="space-y-6">
+                  <h2 className="text-4xl font-black uppercase leading-none">
+                      Let's build <br/> something <span className="text-purple-400">epic</span>.
+                  </h2>
+                  <button className="group flex items-center gap-3 px-6 py-3 bg-white text-black font-bold uppercase tracking-widest hover:bg-purple-400 transition-colors">
+                      <Mail size={18} />
+                      <span>Get in touch</span>
+                  </button>
+              </div>
 
-                  <div className="flex gap-6">
-                      <a 
-                          href="https://linkedin.com/in/jules-milard-438524230/" 
-                          target="_blank" 
-                          rel="noreferrer"
-                          className="p-3 border border-black/10 rounded-full hover:bg-black hover:text-white transition-all duration-300 text-gray-600"
-                      >
-                          <Linkedin size={20} />
-                      </a>
-                      <button 
-                        onClick={onEnter}
-                        className="p-3 border border-black/10 rounded-full hover:bg-cyan-500 hover:text-white transition-all duration-300 text-gray-600"
-                      >
-                          <MousePointer2 size={20} />
-                      </button>
+              <div className="grid grid-cols-2 gap-12 text-sm font-mono text-gray-400">
+                  <div className="space-y-4">
+                      <h4 className="text-white font-bold uppercase tracking-widest border-b border-gray-800 pb-2">Socials</h4>
+                      <a href="#" className="block hover:text-purple-400 hover:translate-x-2 transition-transform">LinkedIn</a>
+                      <a href="#" className="block hover:text-purple-400 hover:translate-x-2 transition-transform">Twitter / X</a>
+                      <a href="#" className="block hover:text-purple-400 hover:translate-x-2 transition-transform">GitHub</a>
+                  </div>
+                  <div className="space-y-4">
+                      <h4 className="text-white font-bold uppercase tracking-widest border-b border-gray-800 pb-2">Sitemap</h4>
+                      <a href="#" className="block hover:text-white transition-colors">Home</a>
+                      <a href="#" className="block hover:text-white transition-colors">Work</a>
+                      <a href="#" className="block hover:text-white transition-colors">Lab</a>
                   </div>
               </div>
-          </ScrollReveal>
+          </div>
+          
+          <div className="max-w-7xl mx-auto mt-20 pt-8 border-t border-gray-900 flex flex-col md:flex-row justify-between items-center text-xs font-mono text-gray-600">
+              <p>© 2025 Jules Milard. All rights reserved.</p>
+              <p>Designed with <span className="text-red-500">♥</span> & Pixel Dust</p>
+          </div>
       </footer>
 
     </div>
   );
 };
+
+// Helper Icon for specific use
+const ArrowDownRightIcon = ({ className }: { className?: string }) => (
+    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className={className}>
+      <path strokeLinecap="round" strokeLinejoin="round" d="M19.5 4.5l-15 15m0 0h11.25m-11.25 0V8.25" />
+    </svg>
+);

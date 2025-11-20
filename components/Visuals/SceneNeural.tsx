@@ -13,30 +13,30 @@ interface Connection {
     to: number;
     life: number;
     maxLife: number;
-    colorPhase: number; // To vary color based on freq at birth
+    colorPhase: number;
 }
 
 export const SceneNeural: React.FC<SceneNeuralProps> = ({ config, analyser }) => {
   const pointsRef = useRef<THREE.Points>(null);
   const linesRef = useRef<THREE.LineSegments>(null);
 
-  const particleCount = 400; 
-  const maxLines = 2000;
+  // Reduced count for clarity and performance
+  const particleCount = 300; 
+  // Reduced max lines to prevent "fusion" visual clutter
+  const maxLines = 800;
   
-  // Mutable state for simulation
-  // "Walkers" are active heads of the path that jump to neighbors
   const state = useRef({
       walkers: [] as number[], 
       connections: [] as Connection[],
-      lastTime: 0
+      stepAccumulator: 0
   });
 
-  // Initialize particles
+  // Initialize particles with a stable structure
   const particles = useMemo(() => {
     const p = [];
     for (let i = 0; i < particleCount; i++) {
-      // Spherical distribution
-      const r = 14 * Math.cbrt(Math.random()); 
+      // Use cbrt for uniform distribution inside sphere, preventing center clumping
+      const r = 15 * Math.cbrt(Math.random()); 
       const theta = Math.random() * 2 * Math.PI;
       const phi = Math.acos(2 * Math.random() - 1);
 
@@ -47,22 +47,23 @@ export const SceneNeural: React.FC<SceneNeuralProps> = ({ config, analyser }) =>
       p.push({
         position: new THREE.Vector3(x, y, z),
         basePos: new THREE.Vector3(x, y, z),
-        phase: Math.random() * Math.PI * 2
+        // Individual random phase for floating
+        phase: Math.random() * Math.PI * 2,
+        // Individual speed variance
+        floatSpeed: 0.2 + Math.random() * 0.5
       });
     }
     
-    // Start with one active walker
     state.current.walkers = [Math.floor(Math.random() * particleCount)];
     
     return p;
   }, []);
 
-  // Buffers
   const pointsGeometry = useMemo(() => new THREE.BufferGeometry(), []);
   const linesGeometry = useMemo(() => new THREE.BufferGeometry(), []);
   
   const pointsPositions = useMemo(() => new Float32Array(particleCount * 3), []);
-  const linesPositions = useMemo(() => new Float32Array(maxLines * 6), []); // 2 vertices * 3 coords
+  const linesPositions = useMemo(() => new Float32Array(maxLines * 6), []);
   const linesColors = useMemo(() => new Float32Array(maxLines * 6), []);
   
   const c1 = useMemo(() => new THREE.Color(), []);
@@ -88,9 +89,13 @@ export const SceneNeural: React.FC<SceneNeuralProps> = ({ config, analyser }) =>
         treble = (tSum / (bufferLength - tStart)) / 255;
     }
     
-    // Boosts for responsiveness
-    bass = Math.pow(bass, 1.5) * 1.8;
-    treble = Math.pow(treble, 1.5) * 1.5;
+    // Clamp audio values to avoid infinity/NaN issues
+    bass = Math.min(Math.max(bass, 0), 1);
+    treble = Math.min(Math.max(treble, 0), 1);
+
+    // Non-linear response
+    const bassBoost = Math.pow(bass, 2.0) * 1.5; 
+    const trebleBoost = Math.pow(treble, 2.0) * 1.5;
 
     const time = renderState.clock.elapsedTime;
     const speed = config.particleSpeed || 1.0;
@@ -98,12 +103,17 @@ export const SceneNeural: React.FC<SceneNeuralProps> = ({ config, analyser }) =>
     c1.set(config.primaryColor);
     c2.set(config.secondaryColor);
 
-    // 1. Update Particles Positions (Floating only)
+    // 1. Update Particles (Nodes) - Strict Individual Trajectories
+    // Ensure they oscillate around basePos and never drift away
     for (let i = 0; i < particleCount; i++) {
         const p = particles[i];
-        p.position.x = p.basePos.x + Math.sin(time * speed * 0.5 + p.phase) * 0.5;
-        p.position.y = p.basePos.y + Math.cos(time * speed * 0.3 + p.phase) * 0.5;
-        p.position.z = p.basePos.z + Math.sin(time * speed * 0.7 + p.phase) * 0.5;
+        // Calculate offset based on time and individual phase
+        // Use a bounded sine wave so they stay in their "zone"
+        const floatAmp = 0.3 + (bassBoost * 0.2); // Expand slightly on bass, but keep tight
+        
+        p.position.x = p.basePos.x + Math.sin(time * p.floatSpeed + p.phase) * floatAmp;
+        p.position.y = p.basePos.y + Math.cos(time * p.floatSpeed * 0.8 + p.phase) * floatAmp;
+        p.position.z = p.basePos.z + Math.sin(time * p.floatSpeed * 0.5 + p.phase) * floatAmp;
         
         pointsPositions[i * 3] = p.position.x;
         pointsPositions[i * 3 + 1] = p.position.y;
@@ -112,62 +122,77 @@ export const SceneNeural: React.FC<SceneNeuralProps> = ({ config, analyser }) =>
     pointsGeometry.setAttribute('position', new THREE.BufferAttribute(pointsPositions, 3));
     pointsGeometry.attributes.position.needsUpdate = true;
 
-    // 2. Update Network Logic (The "Cheminement")
+    // 2. Update Walker Logic (Pathways)
     
-    // Bass determines the probability of walkers stepping forward
-    const moveChance = Math.max(0.05, bass * 0.8 * (config.distortion || 1.0));
+    // Speed Control: prevent explosions. 
+    // Range: 3 steps/sec (calm) to 12 steps/sec (intense). 
+    // Previous 50 was too high causing the mesh to fill up instantly.
+    const stepsPerSec = 3.0 + (bassBoost * 9.0); 
     
-    // If music is loud (kick), maybe spawn a new walker or branch out
-    if (bass > 0.7 && Math.random() < 0.1 && state.current.walkers.length < 10) {
-         state.current.walkers.push(Math.floor(Math.random() * particleCount));
-    }
-    
-    // Keep at least one walker alive if music is playing
-    if (state.current.walkers.length === 0 && bass > 0.1) {
-        state.current.walkers.push(Math.floor(Math.random() * particleCount));
-    }
-    
-    if (Math.random() < moveChance) {
-        // Iterate backwards to allow removal
+    state.current.stepAccumulator += delta * stepsPerSec * speed;
+
+    // Limit accumulator to prevent "catch up" explosions if lag occurs
+    if (state.current.stepAccumulator > 2.0) state.current.stepAccumulator = 2.0;
+
+    while (state.current.stepAccumulator >= 1.0) {
+        state.current.stepAccumulator -= 1.0;
+
+        // Strict limit on walkers to prevent chaos
+        const maxWalkers = 6;
+
+        // Spawn new walker if bass is high and we have room
+        if (bassBoost > 0.7 && state.current.walkers.length < maxWalkers && Math.random() < 0.2) {
+             state.current.walkers.push(Math.floor(Math.random() * particleCount));
+        }
+        
+        // Keep at least one walker
+        if (state.current.walkers.length === 0) {
+            state.current.walkers.push(Math.floor(Math.random() * particleCount));
+        }
+
+        // Process walkers
+        // Iterate backwards so we can splice safely
         for (let w = state.current.walkers.length - 1; w >= 0; w--) {
             const currentIdx = state.current.walkers[w];
             const currentPos = particles[currentIdx].position;
 
-            // Find a neighbor to jump to
             let bestIdx = -1;
             let minDistSq = Infinity;
             
-            // Sample random particles to find a close neighbor (optimization)
-            // "Petit à petit" -> we look for local neighbors
-            for(let k=0; k<30; k++) {
+            // Search for nearest neighbor that isn't too far
+            // Limit search count for performance
+            for(let k=0; k<20; k++) {
                 const testIdx = Math.floor(Math.random() * particleCount);
                 if (testIdx === currentIdx) continue;
                 
                 const distSq = currentPos.distanceToSquared(particles[testIdx].position);
                 
-                // Connect if close enough
-                if (distSq < 60 && distSq < minDistSq) {
+                // Must be within range (local connection)
+                // But not TOO close (overlap)
+                if (distSq < 50 && distSq < minDistSq) {
                      minDistSq = distSq;
                      bestIdx = testIdx;
                 }
             }
             
             if (bestIdx !== -1) {
-                // Create the "Link"
+                // Create Connection
                 state.current.connections.push({
                     from: currentIdx,
                     to: bestIdx,
                     life: 1.0,
-                    maxLife: 2.0 + bass, // Louder = persistent connections
-                    colorPhase: Math.random() // Random phase for variation
+                    // Life variance based on bass. Louder = shorter flashes or longer trails?
+                    // Let's go with shorter bursts for high energy to prevent clutter
+                    maxLife: 1.5, 
+                    colorPhase: Math.random()
                 });
                 
-                // Move the walker to the new node
+                // Move walker
                 state.current.walkers[w] = bestIdx;
                 
-                // Chance to branch (split path)
-                if (bass > 0.8 && Math.random() < 0.3) {
-                    state.current.walkers.push(currentIdx); // Keep old one too
+                // Branching (Rare)
+                if (bassBoost > 0.85 && state.current.walkers.length < maxWalkers && Math.random() < 0.1) {
+                    state.current.walkers.push(currentIdx); 
                 }
             } else {
                 // Dead end, kill walker
@@ -177,14 +202,17 @@ export const SceneNeural: React.FC<SceneNeuralProps> = ({ config, analyser }) =>
     }
     
     // Decay connections
+    // Cleanup logic: If too many lines, accelerate decay
+    const decaySpeed = state.current.connections.length > (maxLines * 0.8) ? 2.0 : 0.5;
+    
     for (let i = state.current.connections.length - 1; i >= 0; i--) {
-        state.current.connections[i].life -= delta * 0.8; // Fade out speed
+        state.current.connections[i].life -= delta * decaySpeed; 
         if (state.current.connections[i].life <= 0) {
             state.current.connections.splice(i, 1);
         }
     }
     
-    // Safety cap
+    // Hard cap (FIFO) to absolutely prevent memory/visual overload
     if (state.current.connections.length > maxLines) {
         state.current.connections.splice(0, state.current.connections.length - maxLines);
     }
@@ -205,17 +233,14 @@ export const SceneNeural: React.FC<SceneNeuralProps> = ({ config, analyser }) =>
         linesPositions[lineIdx++] = p2.y;
         linesPositions[lineIdx++] = p2.z;
         
-        // Dynamic Color Logic
-        // Base intensity on life
-        const intensity = Math.min(1.0, conn.life);
+        // Smooth alpha fade
+        const alpha = Math.max(0, conn.life);
+        // Cubic ease out for smoother fade
+        const intensity = alpha * alpha * (3 - 2 * alpha);
         
-        // Color mix: Shift from Primary to Secondary based on current Treble intensity
-        // We use a small amount of conn.colorPhase for variety, but mainly rely on live treble
-        const mixFactor = Math.min((treble * 1.5) + (conn.colorPhase * 0.2), 1.0);
+        const mixFactor = Math.min((trebleBoost * 1.2) + (conn.colorPhase * 0.3), 1.0);
         
         tempColor.lerpColors(c1, c2, mixFactor);
-        
-        // Apply fade to black (since we use additive blending, black = invisible)
         tempColor.multiplyScalar(intensity);
         
         linesColors[colorIdx++] = tempColor.r;
@@ -234,9 +259,8 @@ export const SceneNeural: React.FC<SceneNeuralProps> = ({ config, analyser }) =>
     linesGeometry.attributes.position.needsUpdate = true;
     linesGeometry.attributes.color.needsUpdate = true;
 
-    // Slow rotation of the whole system
-    if (pointsRef.current) pointsRef.current.rotation.y += 0.0005 * speed;
-    if (linesRef.current) linesRef.current.rotation.y += 0.0005 * speed;
+    if (pointsRef.current) pointsRef.current.rotation.y += 0.001 * speed;
+    if (linesRef.current) linesRef.current.rotation.y += 0.001 * speed;
   });
 
   return (
@@ -246,7 +270,7 @@ export const SceneNeural: React.FC<SceneNeuralProps> = ({ config, analyser }) =>
             color={config.primaryColor}
             size={0.15 * (config.scale || 1)}
             transparent
-            opacity={0.6}
+            opacity={0.8}
             sizeAttenuation={true}
             blending={THREE.AdditiveBlending}
             depthWrite={false}
@@ -257,7 +281,7 @@ export const SceneNeural: React.FC<SceneNeuralProps> = ({ config, analyser }) =>
         <lineBasicMaterial
             vertexColors={true}
             transparent
-            opacity={1.0} // Opacity controlled via vertex color (black = 0)
+            opacity={1.0}
             blending={THREE.AdditiveBlending}
             depthWrite={false}
         />

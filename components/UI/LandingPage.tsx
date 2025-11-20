@@ -260,7 +260,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onEnter }) => {
       </section>
 
       {/* --- INFINITE MENU SECTION --- */}
-      <section className="relative h-[90vh] w-full bg-[#050505] border-b-2 border-[#5B21B6] overflow-hidden">
+      <section className="relative h-[90vh] w-full bg-[#FFFBF4] border-b-2 border-[#5B21B6] overflow-hidden">
          <div className="absolute top-6 left-6 z-20 bg-white/10 backdrop-blur-md px-4 py-2 rounded-full border border-white/20 text-white text-xs font-mono uppercase tracking-widest">
             Featured Work • Drag to Explore
          </div>

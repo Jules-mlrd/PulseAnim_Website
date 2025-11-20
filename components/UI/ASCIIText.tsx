@@ -1,58 +1,31 @@
 
-// Component ported and enhanced from https://codepen.io/JuanFuentes/pen/eYEeoyE
-// Refactored to remove ASCII filter and just render the 3D Wavy Text directly
-
 import { useRef, useEffect } from 'react';
 import * as THREE from 'three';
 
+// Simplified Vertex Shader: No displacement
 const vertexShader = `
 varying vec2 vUv;
-uniform float uTime;
-uniform float mouse;
-uniform float uEnableWaves;
 
 void main() {
     vUv = uv;
-    float time = uTime * 5.;
-
-    float waveFactor = uEnableWaves;
-
-    vec3 transformed = position;
-
-    transformed.x += sin(time + position.y) * 0.5 * waveFactor;
-    transformed.y += cos(time + position.z) * 0.15 * waveFactor;
-    transformed.z += sin(time + position.x) * waveFactor;
-
-    gl_Position = projectionMatrix * modelViewMatrix * vec4(transformed, 1.0);
+    gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
 }
 `;
 
+// Simplified Fragment Shader: No glitch/RGB split
 const fragmentShader = `
 varying vec2 vUv;
-uniform float mouse;
-uniform float uTime;
 uniform sampler2D uTexture;
 
 void main() {
-    float time = uTime;
-    vec2 pos = vUv;
-    
-    // RGB Split effect (Chromatic Aberration)
-    float move = sin(time + mouse) * 0.01;
-    float r = texture2D(uTexture, pos + cos(time * 2. - time + pos.x) * .01).r;
-    float g = texture2D(uTexture, pos + tan(time * .5 + pos.x - time) * .01).g;
-    float b = texture2D(uTexture, pos - cos(time * 2. + time + pos.y) * .01).b;
-    float a = texture2D(uTexture, pos).a;
-    
-    gl_FragColor = vec4(r, g, b, a);
+    vec4 texColor = texture2D(uTexture, vUv);
+    gl_FragColor = texColor;
 }
 `;
 
 function map(n: number, start: number, stop: number, start2: number, stop2: number) {
   return ((n - start) / (stop - start)) * (stop2 - start2) + start2;
 }
-
-const PX_RATIO = typeof window !== 'undefined' ? window.devicePixelRatio : 1;
 
 interface CanvasTxtOptions {
   fontSize?: number;
@@ -76,11 +49,9 @@ class CanvasTxt {
     this.fontSize = fontSize;
     this.fontFamily = fontFamily;
     this.color = color;
-
-    this.font = `600 ${this.fontSize}px ${this.fontFamily}`;
+    this.font = `400 ${this.fontSize}px ${this.fontFamily}`;
     
     if (this.context) {
-        // Enable smoothing for cleaner text when not using ASCII
         this.context.imageSmoothingEnabled = true; 
     }
   }
@@ -140,7 +111,6 @@ class CanvAscii {
   container: HTMLElement;
   width: number;
   height: number;
-  enableWaves: boolean;
   camera: THREE.PerspectiveCamera;
   scene: THREE.Scene;
   mouse: { x: number; y: number };
@@ -150,11 +120,10 @@ class CanvAscii {
   material: THREE.ShaderMaterial | undefined;
   mesh!: THREE.Mesh;
   renderer: THREE.WebGLRenderer | null = null;
-  center: { x: number; y: number } = { x: 0, y: 0 };
   animationFrameId: number = 0;
 
   constructor(
-    { text, textFontSize, textColor, planeBaseHeight, enableWaves }: CanvAsciiOptions,
+    { text, textFontSize, textColor, planeBaseHeight }: CanvAsciiOptions,
     containerElem: HTMLElement,
     width: number,
     height: number
@@ -166,7 +135,6 @@ class CanvAscii {
     this.container = containerElem;
     this.width = width;
     this.height = height;
-    this.enableWaves = enableWaves;
 
     this.camera = new THREE.PerspectiveCamera(45, this.width / this.height, 1, 1000);
     this.camera.position.z = 30;
@@ -183,14 +151,14 @@ class CanvAscii {
   setMesh() {
     this.textCanvas = new CanvasTxt(this.textString, {
       fontSize: this.textFontSize,
-      fontFamily: 'IBM Plex Mono',
+      fontFamily: 'Bungee',
       color: this.textColor
     });
     this.textCanvas.resize();
     this.textCanvas.render();
 
     this.texture = new THREE.CanvasTexture(this.textCanvas.texture);
-    this.texture.minFilter = THREE.LinearFilter; // Better for smooth text
+    this.texture.minFilter = THREE.LinearFilter;
     this.texture.magFilter = THREE.LinearFilter;
 
     const textAspect = this.textCanvas.width / this.textCanvas.height;
@@ -198,16 +166,14 @@ class CanvAscii {
     const planeW = baseH * textAspect;
     const planeH = baseH;
 
-    this.geometry = new THREE.PlaneGeometry(planeW, planeH, 36, 36);
+    // Flat plane geometry, no high segment count needed since no wave displacement
+    this.geometry = new THREE.PlaneGeometry(planeW, planeH, 1, 1);
     this.material = new THREE.ShaderMaterial({
       vertexShader,
       fragmentShader,
       transparent: true,
       uniforms: {
-        uTime: { value: 0 },
-        mouse: { value: 1.0 },
-        uTexture: { value: this.texture },
-        uEnableWaves: { value: this.enableWaves ? 1.0 : 0.0 }
+        uTexture: { value: this.texture }
       }
     });
 
@@ -240,8 +206,6 @@ class CanvAscii {
     if (this.renderer) {
         this.renderer.setSize(w, h);
     }
-
-    this.center = { x: w / 2, y: h / 2 };
   }
 
   load() {
@@ -267,22 +231,14 @@ class CanvAscii {
   render() {
     if (!this.renderer) return;
 
-    const time = new Date().getTime() * 0.001;
-
-    this.textCanvas.render();
-    this.texture.needsUpdate = true;
-
-    if (this.mesh.material instanceof THREE.ShaderMaterial) {
-        this.mesh.material.uniforms.uTime.value = Math.sin(time);
-    }
-
     this.updateRotation();
     this.renderer.render(this.scene, this.camera);
   }
 
   updateRotation() {
-    const x = map(this.mouse.y, 0, this.height, 0.5, -0.5);
-    const y = map(this.mouse.x, 0, this.width, -0.5, 0.5);
+    // Gentle 3D rotation responding to mouse
+    const x = map(this.mouse.y, 0, this.height, 0.2, -0.2);
+    const y = map(this.mouse.x, 0, this.width, -0.2, 0.2);
 
     this.mesh.rotation.x += (x - this.mesh.rotation.x) * 0.05;
     this.mesh.rotation.y += (y - this.mesh.rotation.y) * 0.05;
@@ -294,12 +250,6 @@ class CanvAscii {
       if (!obj.isMesh) return;
       [obj.material].flat().forEach(material => {
         material.dispose();
-        Object.keys(material).forEach(key => {
-          const matProp = material[key as keyof typeof material];
-          if (matProp && typeof matProp === 'object' && 'dispose' in matProp && typeof matProp.dispose === 'function') {
-            matProp.dispose();
-          }
-        });
       });
       obj.geometry.dispose();
     });
@@ -313,7 +263,7 @@ class CanvAscii {
             this.container.removeChild(this.renderer.domElement);
             this.renderer.dispose();
         } catch (e) {
-            // Ignore DOM errors during cleanup
+            // Ignore cleanup errors
         }
     }
     this.container.removeEventListener('mousemove', this.onMouseMove);
@@ -343,70 +293,42 @@ export default function ASCIIText({
   useEffect(() => {
     if (!containerRef.current) return;
 
-    const { width, height } = containerRef.current.getBoundingClientRect();
+    const init = () => {
+        const { width, height } = containerRef.current!.getBoundingClientRect();
+        asciiRef.current = new CanvAscii(
+          {
+            text,
+            textFontSize,
+            textColor,
+            planeBaseHeight,
+            enableWaves
+          },
+          containerRef.current!,
+          width,
+          height
+        );
+        asciiRef.current.load();
+    };
 
-    if (width === 0 || height === 0) {
-      const observer = new IntersectionObserver(
-        ([entry]) => {
-          if (entry.isIntersecting && entry.boundingClientRect.width > 0 && entry.boundingClientRect.height > 0) {
-            const { width: w, height: h } = entry.boundingClientRect;
-
-            asciiRef.current = new CanvAscii(
-              {
-                text,
-                textFontSize,
-                textColor,
-                planeBaseHeight,
-                enableWaves
-              },
-              containerRef.current!,
-              w,
-              h
-            );
-            asciiRef.current.load();
-
-            observer.disconnect();
-          }
-        },
-        { threshold: 0.1 }
-      );
-
-      observer.observe(containerRef.current);
-
-      return () => {
-        observer.disconnect();
-        if (asciiRef.current) {
-          asciiRef.current.dispose();
-        }
-      };
-    }
-
-    asciiRef.current = new CanvAscii(
-      {
-        text,
-        textFontSize,
-        textColor,
-        planeBaseHeight,
-        enableWaves
-      },
-      containerRef.current,
-      width,
-      height
-    );
-    asciiRef.current.load();
-
-    const ro = new ResizeObserver(entries => {
-      if (!entries[0] || !asciiRef.current) return;
-      const { width: w, height: h } = entries[0].contentRect;
-      if (w > 0 && h > 0) {
-        asciiRef.current.setSize(w, h);
-      }
+    const observer = new ResizeObserver(entries => {
+       if(entries[0]) {
+         const { width, height } = entries[0].contentRect;
+         if(width > 0 && height > 0) {
+            if(!asciiRef.current) {
+                init();
+            } else {
+                asciiRef.current.setSize(width, height);
+            }
+         }
+       }
     });
-    ro.observe(containerRef.current);
+    
+    observer.observe(containerRef.current);
 
     return () => {
-      ro.disconnect();
+      observer.disconnect();
       asciiRef.current?.dispose();
+      asciiRef.current = null;
     };
   }, [text, textFontSize, textColor, planeBaseHeight, enableWaves]);
 
@@ -421,19 +343,9 @@ export default function ASCIIText({
       }}
     >
       <style>{`
-        @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500&display=swap');
-
-        body {
-          margin: 0;
-          padding: 0;
-        }
-
+        body { margin: 0; padding: 0; }
         .ascii-text-container canvas {
-          position: absolute;
-          left: 0;
-          top: 0;
-          width: 100%;
-          height: 100%;
+          position: absolute; left: 0; top: 0; width: 100%; height: 100%;
         }
       `}</style>
     </div>

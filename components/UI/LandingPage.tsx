@@ -180,23 +180,21 @@ const ArtisticBackground: React.FC<{ scrollRef: React.MutableRefObject<number> }
             </mesh>
 
             <mesh ref={ring2Ref}>
-                <torusGeometry args={[3.8, 0.8, 64, 100]} />
+                {/* High segment count for smoother geometry */}
+                <torusGeometry args={[3.8, 0.8, 128, 256]} />
                 <MeshTransmissionMaterial 
                     backside
-                    samples={8}
-                    resolution={512}
-                    thickness={2}
-                    chromaticAberration={0.8} 
-                    anisotropy={0.5}
-                    distortion={0.3}
-                    distortionScale={0.4}
-                    temporalDistortion={0.1}
-                    iridescence={0.2}
-                    iridescenceIOR={1.2}
-                    roughness={0.03}
-                    color="#f0f9ff" 
-                    attenuationColor="#a1a1aa" 
-                    attenuationDistance={2.5}
+                    samples={16}
+                    resolution={1024}
+                    thickness={3}
+                    chromaticAberration={0.06} 
+                    anisotropy={0.1}
+                    distortion={0.0}
+                    distortionScale={0.0}
+                    temporalDistortion={0.0}
+                    iridescence={0.0}
+                    roughness={0.0}
+                    color="#ffffff"
                     toneMapped={false}
                 />
             </mesh>

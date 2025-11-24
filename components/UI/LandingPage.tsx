@@ -93,10 +93,15 @@ const ArtisticBackground: React.FC<{ scrollRef: React.MutableRefObject<number> }
             { t: 0, x: 0, y: 0, z: 0, s: 1.1, rx: 0, ry: 0 },
             // State 1: Manifesto (Right, slightly back)
             { t: 0.3, x: viewport.width * 0.25, y: -1, z: -3, s: 0.8, rx: 0.5, ry: 1 },
-            // State 2: Infinite Menu (Hide/Shrink to avoid overlap)
-            { t: 0.6, x: -viewport.width * 0.3, y: 3, z: -8, s: 0.3, rx: 1.5, ry: 2.5 },
-            // State 3: Projects (Left, closer)
-            { t: 0.85, x: -viewport.width * 0.25, y: -1.5, z: -2, s: 0.7, rx: 2.0, ry: 3.5 },
+            
+            // State 2: Projects (Previously State 3 settings, but moved earlier due to section swap)
+            // Move left and closer for text readability
+            { t: 0.6, x: -viewport.width * 0.25, y: -1.5, z: -2, s: 0.7, rx: 2.0, ry: 3.5 },
+
+            // State 3: Infinite Menu (Previously State 2 settings, but moved later)
+            // Hide/Shrink to avoid overlapping the 3D Menu
+            { t: 0.85, x: -viewport.width * 0.3, y: 3, z: -8, s: 0.3, rx: 1.5, ry: 2.5 },
+            
             // State 4: Footer (Center Bottom)
             { t: 1.0, x: 0, y: -2, z: -4, s: 0.6, rx: 2.5, ry: 4.5 }
         ];
@@ -405,7 +410,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onEnter }) => {
 
       {/* --- HERO SECTION --- */}
       {/* Relative z-10 ensures content is above the background canvas */}
-      <section className="relative min-h-screen flex flex-col justify-center items-center overflow-hidden pt-10 border-b-2 border-[#5B21B6] z-10 bg-transparent">
+      <section className="relative min-h-screen flex flex-col justify-center items-center overflow-hidden pt-10 z-10 bg-transparent">
          
          {/* Main Content */}
          <div className="relative z-40 text-center w-full max-w-[1400px] mx-auto px-4">
@@ -519,7 +524,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onEnter }) => {
       </section>
 
       {/* --- MANIFESTO SECTION --- */}
-      <section className="py-24 px-6 md:px-24 border-b-2 border-[#5B21B6] relative z-10 bg-transparent">
+      <section className="py-24 px-6 md:px-24 relative z-10 bg-transparent">
          <PlantIcon className="absolute top-10 left-10 w-16 h-16 opacity-10 rotate-12" />
 
          <div className="max-w-6xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-16 items-center">
@@ -551,21 +556,6 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onEnter }) => {
                      </div>
                  </div>
              </ScrollReveal>
-         </div>
-      </section>
-
-      {/* --- INFINITE MENU SECTION --- */}
-      <section className="relative h-[90vh] w-full bg-transparent border-b-2 border-[#5B21B6] overflow-hidden z-10">
-         {/* Background Grid */}
-         <div className="absolute inset-0 pointer-events-none opacity-[0.05]" 
-              style={{ backgroundImage: 'linear-gradient(#5B21B6 1px, transparent 1px), linear-gradient(90deg, #5B21B6 1px, transparent 1px)', backgroundSize: '40px 40px' }} 
-         />
-
-         <div className="absolute top-6 left-6 z-20 bg-white px-4 py-2 border-2 border-[#5B21B6] shadow-[4px_4px_0_#5B21B6] text-[#5B21B6] text-xs font-black uppercase tracking-widest">
-            Featured Work • Drag to Explore
-         </div>
-         <div className="absolute inset-0 z-30">
-            <InfiniteMenu items={menuItems} />
          </div>
       </section>
 
@@ -611,8 +601,23 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onEnter }) => {
           </div>
       </section>
 
+      {/* --- INFINITE MENU SECTION --- */}
+      <section className="relative h-[90vh] w-full bg-transparent overflow-hidden z-10">
+         {/* Background Grid */}
+         <div className="absolute inset-0 pointer-events-none opacity-[0.05]" 
+              style={{ backgroundImage: 'linear-gradient(#5B21B6 1px, transparent 1px), linear-gradient(90deg, #5B21B6 1px, transparent 1px)', backgroundSize: '40px 40px' }} 
+         />
+
+         <div className="absolute top-6 left-6 z-20 bg-white px-4 py-2 border-2 border-[#5B21B6] shadow-[4px_4px_0_#5B21B6] text-[#5B21B6] text-xs font-black uppercase tracking-widest">
+            Featured Work • Drag to Explore
+         </div>
+         <div className="absolute inset-0 z-30">
+            <InfiniteMenu items={menuItems} />
+         </div>
+      </section>
+
       {/* --- FOOTER --- */}
-      <footer className="bg-[#050505] text-[#FDF9F3] py-20 px-6 md:px-12 border-t-2 border-[#5B21B6] relative z-20">
+      <footer className="bg-[#050505] text-[#FDF9F3] py-20 px-6 md:px-12 relative z-20">
           <div className="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-start gap-12 relative z-40">
               <div className="space-y-6">
                   <h2 className="text-4xl font-black uppercase leading-none font-display">

@@ -286,7 +286,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onEnter }) => {
             -webkit-text-stroke: 3px #000000;
             paint-order: stroke fill;
             filter: drop-shadow(8px 8px 0px #000000);
-            letter-spacing: 0.05em;
+            letter-spacing: 0.02em;
             line-height: 1.1;
             position: relative;
             z-index: 20;

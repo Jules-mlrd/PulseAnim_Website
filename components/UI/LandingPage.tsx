@@ -276,20 +276,6 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onEnter }) => {
             animation: float-gentle 8s ease-in-out infinite;
         }
         
-        /* --- RETRO TYPOGRAPHY STYLES --- */
-        
-        /* Massive Title (Hero) */
-        .retro-title {
-            color: #FFFFFF;
-            -webkit-text-stroke: 3px #000000;
-            paint-order: stroke fill;
-            filter: drop-shadow(8px 8px 0px #000000);
-            letter-spacing: 0.02em;
-            line-height: 1.1;
-            position: relative;
-            z-index: 20;
-        }
-
         /* Large Headings (Sections) */
         .retro-heading {
             color: #FFFFFF;
@@ -297,6 +283,16 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onEnter }) => {
             paint-order: stroke fill;
             filter: drop-shadow(4px 4px 0px #000000);
             font-weight: 900;
+        }
+        
+        /* Main Title Style */
+        .retro-title {
+            color: #FFFFFF;
+            -webkit-text-stroke: 3px #000000;
+            paint-order: stroke fill;
+            filter: drop-shadow(8px 8px 0px #000000);
+            font-weight: 900;
+            font-family: 'Montserrat', sans-serif;
         }
         
         /* Medium Text (Titles of cards) */
@@ -362,11 +358,11 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onEnter }) => {
       </header>
 
       {/* --- HERO SECTION --- */}
-      <section className="relative min-h-screen flex flex-col justify-center items-center overflow-hidden pt-10 z-10 bg-transparent">
+      <section className="relative min-h-screen flex flex-col justify-start pt-20 md:pt-28 items-center overflow-hidden z-10 bg-transparent">
          
          <div className="relative z-40 text-center w-full max-w-[1400px] mx-auto px-4">
             <ScrollReveal>
-                 <div className="flex flex-col items-center mb-6 gap-2">
+                 <div className="flex flex-col items-center mb-2 gap-2">
                     <h3 className="retro-text-sm text-lg md:text-xl">
                         PULSE ANIM
                     </h3>
@@ -377,35 +373,33 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onEnter }) => {
             </ScrollReveal>
 
             <ScrollReveal delay={100}>
-                <div className="relative flex flex-col items-center justify-center py-10 md:py-20">
+                <div className="relative flex flex-col items-center justify-center py-0 md:py-4">
                     
                     <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[60%] h-[60%] bg-[#E5E7EB] opacity-30 blur-[80px] rounded-full pointer-events-none"></div>
 
-                    {/* Title */}
+                    {/* Static Retro Title */}
                     <div 
                         ref={titleRef}
-                        className="relative z-10 font-display text-center transition-transform duration-100 ease-out will-change-transform"
+                        className="relative z-10 flex flex-col items-center justify-center transition-transform duration-100 ease-out will-change-transform cursor-default"
                         style={{ transformStyle: 'preserve-3d' }}
                     >
-                        <div>
-                            <h1 className="retro-title text-[60px] sm:text-[90px] md:text-[150px] lg:text-[180px] font-black cursor-default select-none relative z-20">
-                                CREATIVE
-                            </h1>
-                            <h1 className="retro-title text-[60px] sm:text-[90px] md:text-[150px] lg:text-[180px] font-black cursor-default select-none mt-0 md:-mt-4 relative z-20">
-                                DEVELOPER
-                            </h1>
-                        </div>
+                        <h1 className="retro-title text-6xl md:text-9xl tracking-tighter leading-none mb-2 md:mb-4">
+                            CREATIVE
+                        </h1>
+                        <h1 className="retro-title text-6xl md:text-9xl tracking-tighter leading-none">
+                            DEVELOPER
+                        </h1>
                     </div>
                     
                     {/* Tag */}
-                    <div className="absolute right-[5%] top-[0%] md:right-[20%] md:-top-4 rotate-[12deg] bg-[#000000] px-4 py-2 border-2 border-[#ffffff] shadow-[4px_4px_0_#ffffff] pointer-events-none z-30 font-display animate-float-gentle" style={{ animationDelay: '1s' }}>
+                    <div className="absolute right-[5%] top-[0%] md:right-[15%] md:top-[0%] rotate-[12deg] bg-[#000000] px-4 py-2 border-2 border-[#ffffff] shadow-[4px_4px_0_#ffffff] pointer-events-none z-30 font-display animate-float-gentle" style={{ animationDelay: '1s' }}>
                         <span className="text-white font-black text-xs uppercase tracking-widest">EST. 2025</span>
                     </div>
                 </div>
             </ScrollReveal>
 
             <ScrollReveal delay={200}>
-                <p className="mt-8 text-lg md:text-2xl text-[#000000] font-black max-w-2xl mx-auto leading-relaxed backdrop-blur-md bg-white/40 rounded-xl p-6 border-2 border-black/10 relative z-40 shadow-lg">
+                <p className="mt-8 md:mt-12 text-lg md:text-2xl text-[#000000] font-black max-w-2xl mx-auto leading-relaxed backdrop-blur-md bg-white/40 rounded-xl p-6 border-2 border-black/10 relative z-40 shadow-lg">
                    Crafting immersive digital experiences with code, design, and artificial intelligence.
                 </p>
             </ScrollReveal>

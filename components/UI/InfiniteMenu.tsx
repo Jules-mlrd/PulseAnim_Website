@@ -229,43 +229,6 @@ const InfiniteMenu: React.FC<InfiniteMenuProps> = ({ items }) => {
   return (
     <div className="relative w-full h-full bg-transparent overflow-hidden">
         
-        {/* Updated internal overlay to match main page or can be kept minimal/removed if parent handles it */}
-        <div className="absolute top-0 left-0 w-full h-full pointer-events-none z-10 flex flex-col justify-between p-8 md:p-16">
-            
-            <div className="flex flex-col items-center text-center space-y-4 mt-4">
-                <div className="flex items-center gap-4 opacity-100">
-                    <div className="h-[2px] w-8 bg-black"></div>
-                    <span className="text-xs font-black tracking-[0.4em] text-black uppercase bg-white px-2 py-1 border-2 border-black">Interactive Showroom</span>
-                    <div className="h-[2px] w-8 bg-black"></div>
-                </div>
-                <h2 className="text-5xl md:text-7xl font-black tracking-tighter text-white drop-shadow-[4px_4px_0_#000000]" style={{ WebkitTextStroke: '2px black' }}>
-                    SELECTED WORKS
-                </h2>
-                <p className="max-w-md text-xs md:text-sm font-bold text-black leading-relaxed bg-white/80 p-2 rounded border-2 border-black/10">
-                    Un espace immersif mettant en avant mes projets. 
-                    Manipulez la scène, explorez les détails et découvrez mes expérimentations sous toutes leurs formes.
-                </p>
-            </div>
-
-            <div className="flex justify-between items-end">
-                <div className="flex flex-col gap-2 text-[10px] font-black text-black tracking-widest uppercase bg-white p-2 border-2 border-black">
-                    <div className="flex items-center gap-2">
-                        <span className="w-2 h-2 rounded-full bg-black"></span>
-                        <span>Drag to Rotate</span>
-                    </div>
-                    <div className="flex items-center gap-2">
-                        <span className="w-2 h-2 rounded-full bg-black border border-white"></span>
-                        <span>Click to Expand</span>
-                    </div>
-                </div>
-
-                <div className="hidden md:block text-right text-[10px] font-black text-black uppercase bg-white p-2 border-2 border-black">
-                    Rendered in WebGL<br/>
-                    Powered by AI
-                </div>
-            </div>
-        </div>
-
         <div className="absolute inset-0 z-0 cursor-move">
             <Canvas gl={{ antialias: true, alpha: true }}>
                 <PerspectiveCamera makeDefault position={[0, 0, 15]} fov={40} />

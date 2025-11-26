@@ -292,7 +292,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onEnter }) => {
             paint-order: stroke fill;
             filter: drop-shadow(8px 8px 0px #000000);
             font-weight: 900;
-            font-family: 'Montserrat', sans-serif;
+            font-family: 'Syne', sans-serif;
         }
         
         /* Medium Text (Titles of cards) */
@@ -522,50 +522,68 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onEnter }) => {
       </section>
 
       {/* --- INFINITE MENU SECTION --- */}
-      <section className="relative h-[90vh] w-full bg-transparent overflow-hidden z-10 border-t-4 border-black">
+      <section className="relative min-h-[130vh] w-full bg-transparent overflow-hidden z-10 border-t-4 border-black">
          <div className="absolute inset-0 pointer-events-none opacity-[0.05]" 
               style={{ backgroundImage: 'linear-gradient(#000 1px, transparent 1px), linear-gradient(90deg, #000 1px, transparent 1px)', backgroundSize: '40px 40px' }} 
          />
 
-         <div className="absolute top-6 left-6 z-20 bg-white px-4 py-2 border-2 border-black shadow-[4px_4px_0_#000000] text-black text-xs font-black uppercase tracking-widest">
-            Featured Work • Drag to Explore
-         </div>
-         <div className="absolute inset-0 z-30">
+         {/* 3D Menu - Full Screen */}
+         <div className="absolute inset-0 z-0">
             <InfiniteMenu items={menuItems} />
          </div>
          
-         {/* Infinite Menu Overlay Text */}
-         <div className="absolute top-0 left-0 w-full h-full pointer-events-none z-40 flex flex-col justify-between p-8 md:p-16">
-            <div className="flex flex-col items-center text-center space-y-4 mt-12 md:mt-4">
-                 <div className="flex items-center gap-4 opacity-100">
-                    <div className="h-[2px] w-8 bg-black"></div>
-                    <span className="text-xs font-black tracking-[0.4em] text-black uppercase bg-white px-2 py-1 border-2 border-black">Interactive Showroom</span>
-                    <div className="h-[2px] w-8 bg-black"></div>
-                </div>
-                <h2 className="text-5xl md:text-7xl font-black tracking-tighter text-white drop-shadow-[4px_4px_0_#000000]" style={{ WebkitTextStroke: '2px black' }}>
-                    SELECTED WORKS
-                </h2>
-                <p className="max-w-md text-xs md:text-sm font-bold text-black leading-relaxed bg-white/80 p-2 rounded border-2 border-black/10">
-                    Un espace immersif mettant en avant mes projets. 
-                    Manipulez la scène, explorez les détails et découvrez mes expérimentations sous toutes leurs formes.
-                </p>
-            </div>
+         {/* UI Overlay - Pointer Events None container, Auto children */}
+         <div className="absolute inset-0 z-40 pointer-events-none flex flex-col justify-between p-6 md:p-12">
             
-             <div className="flex justify-between items-end">
-                <div className="flex flex-col gap-2 text-[10px] font-black text-black tracking-widest uppercase bg-white p-2 border-2 border-black pointer-events-auto">
-                    <div className="flex items-center gap-2">
-                        <span className="w-2 h-2 rounded-full bg-black"></span>
-                        <span>Drag to Rotate</span>
+            {/* Top Bar */}
+            <div className="flex justify-between items-start">
+                 {/* Top Left Tag */}
+                 <div className="bg-white px-4 py-2 border-2 border-black shadow-[4px_4px_0_#000000] text-black text-xs font-black uppercase tracking-widest pointer-events-auto">
+                    Featured Work • Drag to Explore
+                 </div>
+
+                 {/* Top Right Title Area */}
+                 <div className="flex flex-col items-end text-right">
+                    <div className="flex items-center gap-4 mb-2">
+                        <div className="h-[2px] w-12 bg-black"></div>
+                        <span className="text-xs font-black tracking-[0.2em] uppercase bg-black text-white px-3 py-1">
+                            Interactive Showroom
+                        </span>
                     </div>
-                    <div className="flex items-center gap-2">
-                        <span className="w-2 h-2 rounded-full bg-black border border-white"></span>
-                        <span>Click to Expand</span>
-                    </div>
+                    <h2 className="retro-heading text-6xl md:text-8xl font-black leading-none text-white drop-shadow-[6px_6px_0_#000000]" style={{ WebkitTextStroke: '2px black' }}>
+                        SELECTED<br/>WORKS
+                    </h2>
+                 </div>
+            </div>
+
+            {/* Bottom Bar */}
+            <div className="flex flex-col md:flex-row justify-between items-end gap-8">
+                
+                {/* Bottom Left Description */}
+                <div className="max-w-md bg-white p-6 border-2 border-black shadow-[8px_8px_0_#000000] pointer-events-auto">
+                    <h3 className="font-black text-xl uppercase mb-3 border-b-2 border-black pb-2">Overview</h3>
+                    <p className="text-sm font-bold text-gray-800 leading-relaxed">
+                        Un espace immersif mettant en avant mes projets. 
+                        Manipulez la scène, explorez les détails et découvrez mes expérimentations sous toutes leurs formes.
+                    </p>
                 </div>
 
-                <div className="hidden md:block text-right text-[10px] font-black text-black uppercase bg-white p-2 border-2 border-black">
-                    Rendered in WebGL<br/>
-                    Powered by AI
+                {/* Bottom Right Interaction & Tech Info */}
+                <div className="flex flex-col items-end gap-4">
+                     <div className="flex flex-col gap-2 text-[10px] font-black text-black tracking-widest uppercase bg-white p-3 border-2 border-black shadow-[4px_4px_0_#000000]">
+                        <div className="flex items-center gap-2">
+                            <span className="w-2 h-2 rounded-full bg-black"></span>
+                            <span>Drag to Rotate</span>
+                        </div>
+                        <div className="flex items-center gap-2">
+                            <span className="w-2 h-2 rounded-full bg-black border border-white"></span>
+                            <span>Click to Expand</span>
+                        </div>
+                    </div>
+                    
+                    <div className="hidden md:block text-right text-[10px] font-black text-gray-500 uppercase">
+                        Rendered in WebGL • Powered by AI
+                    </div>
                 </div>
             </div>
          </div>

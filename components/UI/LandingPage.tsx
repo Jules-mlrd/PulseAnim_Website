@@ -522,11 +522,8 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onEnter }) => {
       </section>
 
       {/* --- INFINITE MENU SECTION --- */}
-      <section className="relative min-h-[130vh] w-full bg-transparent overflow-hidden z-10 border-t-4 border-black">
-         <div className="absolute inset-0 pointer-events-none opacity-[0.05]" 
-              style={{ backgroundImage: 'linear-gradient(#000 1px, transparent 1px), linear-gradient(90deg, #000 1px, transparent 1px)', backgroundSize: '40px 40px' }} 
-         />
-
+      <section className="relative min-h-[130vh] w-full bg-white/40 backdrop-blur-md overflow-hidden z-10 border-t-4 border-black">
+         
          {/* 3D Menu - Full Screen */}
          <div className="absolute inset-0 z-0">
             <InfiniteMenu items={menuItems} />

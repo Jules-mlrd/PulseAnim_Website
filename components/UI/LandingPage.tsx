@@ -1,6 +1,6 @@
 
 import React, { useEffect, useRef, useState, ReactNode, useMemo } from 'react';
-import { ArrowRight, ArrowUpRight, Mail, Music, Globe, Monitor, ChevronDown, ArrowDownRight } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, Mail, Music, Globe, Monitor, ChevronDown, ArrowDownRight, Layers, Cpu, Code, Zap } from 'lucide-react';
 import InfiniteMenu from './InfiniteMenu';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { MeshTransmissionMaterial, Float, Environment, PerspectiveCamera, MeshDistortMaterial, Sparkles } from '@react-three/drei';
@@ -13,27 +13,27 @@ interface LandingPageProps {
 const menuItems = [
   {
     image: 'https://picsum.photos/300/300?grayscale',
-    link: 'https://google.com/',
+    link: '#',
     title: 'Audio Viz',
-    description: 'Real-time Frequency Analysis'
+    description: 'Analyse fréquentielle en temps réel'
   },
   {
     image: 'https://picsum.photos/400/400?grayscale',
-    link: 'https://google.com/',
+    link: '#',
     title: '3D Shaders',
-    description: 'WebGL Experiments'
+    description: 'Expérimentations WebGL & effets procéduraux'
   },
   {
     image: 'https://picsum.photos/500/500?grayscale',
-    link: 'https://google.com/',
+    link: '#',
     title: 'UI Design',
-    description: 'Interface Animation'
+    description: 'Interfaces fluides, animées et responsive'
   },
   {
     image: 'https://picsum.photos/600/600?grayscale',
-    link: 'https://google.com/',
+    link: '#',
     title: 'Gen AI',
-    description: 'LLM Integration'
+    description: 'Intégration LLM & outils créatifs intelligents'
   }
 ];
 
@@ -334,7 +334,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onEnter }) => {
       </div>
 
       {/* --- HEADER --- */}
-      <header className="fixed top-0 left-0 w-full p-6 md:px-12 flex justify-between items-center z-50 mix-blend-normal pointer-events-none">
+      <header className="fixed top-0 left-0 w-full p-6 md:px-12 flex justify-between items-center z-50 mix-blend-normal pointer-events-auto md:pointer-events-none">
          {/* Logo */}
          <div className="pointer-events-auto w-12 h-12 bg-[#000000] text-white flex items-center justify-center font-black text-lg border-2 border-transparent hover:scale-105 transition-transform cursor-pointer shadow-[4px_4px_0px_rgba(255,255,255,0.5)] font-display">
             PA
@@ -364,10 +364,10 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onEnter }) => {
             <ScrollReveal>
                  <div className="flex flex-col items-center mb-2 gap-2">
                     <h3 className="retro-text-sm text-lg md:text-xl">
-                        PULSE ANIM
+                        JULES MILARD
                     </h3>
                     <h3 className="retro-text-sm text-sm md:text-base opacity-90">
-                        PRESENTS
+                        CREATIVE DEVELOPER
                     </h3>
                  </div>
             </ScrollReveal>
@@ -399,8 +399,10 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onEnter }) => {
             </ScrollReveal>
 
             <ScrollReveal delay={200}>
-                <p className="mt-8 md:mt-12 text-lg md:text-2xl text-[#000000] font-black max-w-2xl mx-auto leading-relaxed backdrop-blur-md bg-white/40 rounded-xl p-6 border-2 border-black/10 relative z-40 shadow-lg">
-                   Crafting immersive digital experiences with code, design, and artificial intelligence.
+                <p className="mt-8 md:mt-12 text-lg md:text-xl text-[#000000] font-bold max-w-3xl mx-auto leading-relaxed backdrop-blur-md bg-white/40 rounded-xl p-6 border-2 border-black/10 relative z-40 shadow-lg text-center">
+                   Conceiving immersive digital experiences that blend engineering, design and artificial intelligence.
+                   <br/><br/>
+                   <span className="font-medium text-base">Étudiant en 4ᵉ année à l’ESME (Majeure Transformation Digitale), je transforme mes idées en interfaces vivantes.</span>
                 </p>
             </ScrollReveal>
 
@@ -431,31 +433,37 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onEnter }) => {
 
       {/* --- MANIFESTO SECTION --- */}
       <section className="py-24 px-6 md:px-24 relative z-10 bg-transparent">
-         <PlantIcon className="absolute top-10 left-10 w-16 h-16 opacity-20 text-black rotate-12" />
+         {/* Icon removed as requested */}
 
-         <div className="max-w-6xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-16 items-center">
+         <div className="max-w-6xl mx-auto flex flex-col items-center text-center gap-16">
              <ScrollReveal>
                  <div className="relative font-display z-40">
                      <h3 className="retro-heading text-4xl md:text-6xl font-black leading-tight relative z-10">
-                         BRIDGING <br/>
-                         LOGIC & MAGIC
+                         WHERE ENGINEERING <br/>
+                         MEETS CREATIVITY
                      </h3>
                  </div>
              </ScrollReveal>
              
              <ScrollReveal delay={100}>
                  <div className="relative z-40 space-y-6 text-lg font-medium text-gray-700 bg-white/80 backdrop-blur-xl p-8 rounded-xl border-2 border-black shadow-[8px_8px_0_#000000]">
-                     <p className="font-bold text-black text-sm md:text-base leading-relaxed">
-                         We build digital products that feel alive. By combining rigorous engineering with fluid motion and generative aesthetics, we turn static interfaces into living ecosystems.
+                     <p className="font-bold text-black text-sm md:text-base leading-relaxed max-w-2xl mx-auto">
+                         Je construis des expériences numériques qui respirent.
+                         <br/>
+                         En combinant logique d’ingénieur, animation 3D et IA générative, je fais évoluer des interfaces classiques vers de véritables univers interactifs.
                      </p>
-                     <div className="grid grid-cols-2 gap-6 mt-8">
+                     <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mt-8">
                          <div className="group p-6 border-2 border-black bg-white shadow-[4px_4px_0_#000000] hover:-translate-y-1 transition-transform">
                              <PixelBoxIcon className="w-8 h-8 mb-4 text-black" />
                              <h4 className="font-black uppercase tracking-wider text-black text-sm">Creative Tech</h4>
                          </div>
                          <div className="group p-6 border-2 border-black bg-white shadow-[4px_4px_0_#000000] hover:-translate-y-1 transition-transform">
                              <PixelCodeIcon className="w-8 h-8 mb-4 text-black" />
-                             <h4 className="font-black uppercase tracking-wider text-black text-sm">Frontend Arch</h4>
+                             <h4 className="font-black uppercase tracking-wider text-black text-sm">Frontend Engineering</h4>
+                         </div>
+                         <div className="group p-6 border-2 border-black bg-white shadow-[4px_4px_0_#000000] hover:-translate-y-1 transition-transform">
+                             <PlantIcon className="w-8 h-8 mb-4 text-black" />
+                             <h4 className="font-black uppercase tracking-wider text-black text-sm">Generative Design</h4>
                          </div>
                      </div>
                  </div>
@@ -463,45 +471,53 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onEnter }) => {
          </div>
       </section>
 
-      {/* --- PROJECTS LIST --- */}
+      {/* --- WORKFLOW & SKILLS SECTION (Replaces Selected Works) --- */}
       <section className="py-32 px-6 md:px-24 bg-transparent relative overflow-hidden z-10">
-          <div className="max-w-5xl mx-auto relative z-40">
+          <div className="max-w-6xl mx-auto relative z-40">
               <ScrollReveal>
                   <div className="flex items-center justify-between mb-20 font-display">
                       <h2 className="retro-heading text-5xl md:text-7xl font-black uppercase">
-                        Selected Works
+                        Method & Skills
                       </h2>
                       <ArrowDownRight className="w-12 h-12 md:w-20 md:h-20 text-black hidden md:block" strokeWidth={3} />
                   </div>
               </ScrollReveal>
 
-              <div className="space-y-8">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-8 mb-24">
                   {[
-                    { title: 'PulseAnim', cat: 'Audio Visualizer', icon: Music, color: 'bg-white' },
-                    { title: 'VibeSync', cat: 'WebGL Experience', icon: Globe, color: 'bg-white' },
-                    { title: 'Neon UI', cat: 'Interface Kit', icon: Monitor, color: 'bg-white' }
-                  ].map((project, i) => (
+                    { title: '01. Conception', desc: 'Analyse des besoins et direction artistique. Je transforme des concepts abstraits en plans techniques concrets.', icon: Layers },
+                    { title: '02. Engineering', desc: 'Architecture robuste et code modulaire. React, TypeScript et Node.js pour des applications scalables.', icon: Code },
+                    { title: '03. Creative Dev', desc: 'WebGL, Three.js et Shaders. Création d’expériences immersives et d’interfaces réactives.', icon: Cpu },
+                    { title: '04. Optimization', desc: 'Performance et fluidité. Animations 60FPS, accessibilité et polish visuel.', icon: Zap }
+                  ].map((step, i) => (
                       <ScrollReveal key={i} delay={i * 100}>
-                          <div onClick={onEnter} className="group relative cursor-pointer bg-white border-4 border-black p-8 shadow-[8px_8px_0_#000000] hover:shadow-[12px_12px_0_#000000] hover:-translate-y-1 transition-all duration-300 flex flex-col md:flex-row md:items-center justify-between gap-6">
-                                <div className="flex items-center gap-6">
-                                    <div className={`p-4 border-2 border-black ${project.color} shadow-[4px_4px_0_#000000]`}>
-                                        <project.icon size={24} className="text-black" strokeWidth={2.5} />
+                          <div className="group h-full bg-white border-4 border-black p-8 shadow-[8px_8px_0_#000000] hover:shadow-[12px_12px_0_#000000] hover:-translate-y-1 transition-all duration-300 flex flex-col justify-between">
+                                <div className="mb-6">
+                                    <div className="w-12 h-12 bg-black text-white flex items-center justify-center mb-6">
+                                        <step.icon size={24} />
                                     </div>
-                                    <div>
-                                        <h3 className="text-3xl md:text-4xl retro-text-md uppercase">{project.title}</h3>
-                                        <p className="font-black text-xs text-black uppercase tracking-widest mt-1 ml-1">{project.cat}</p>
-                                    </div>
+                                    <h3 className="text-2xl font-black uppercase mb-4 font-display">{step.title}</h3>
+                                    <p className="text-sm font-bold text-gray-600 leading-relaxed">{step.desc}</p>
                                 </div>
-                                <div className="flex items-center gap-4 opacity-0 group-hover:opacity-100 transition-opacity">
-                                    <span className="font-black text-sm uppercase text-black">View Project</span>
-                                    <div className="bg-black text-white p-2 border-2 border-black hover:bg-white hover:text-black transition-colors">
-                                        <ArrowUpRight size={20} strokeWidth={3} />
-                                    </div>
-                                </div>
+                                <div className="w-full h-[2px] bg-black/10 group-hover:bg-black transition-colors"></div>
                           </div>
                       </ScrollReveal>
                   ))}
               </div>
+
+              {/* Skills Ticker or Grid */}
+              <ScrollReveal delay={400}>
+                <div className="border-t-4 border-black pt-12">
+                     <h3 className="text-xl font-black uppercase mb-8 tracking-widest">Tech Stack</h3>
+                     <div className="flex flex-wrap gap-4">
+                        {['React', 'TypeScript', 'Next.js', 'Three.js', 'WebGL', 'GLSL', 'Node.js', 'Tailwind', 'Framer Motion', 'Python', 'AI Integration', 'Git'].map((tech, i) => (
+                            <div key={i} className="px-6 py-3 border-2 border-black bg-white shadow-[4px_4px_0_#000000] hover:bg-black hover:text-white transition-colors cursor-default">
+                                <span className="font-bold uppercase text-xs tracking-wider">{tech}</span>
+                            </div>
+                        ))}
+                     </div>
+                </div>
+              </ScrollReveal>
           </div>
       </section>
 
@@ -516,6 +532,42 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onEnter }) => {
          </div>
          <div className="absolute inset-0 z-30">
             <InfiniteMenu items={menuItems} />
+         </div>
+         
+         {/* Infinite Menu Overlay Text */}
+         <div className="absolute top-0 left-0 w-full h-full pointer-events-none z-40 flex flex-col justify-between p-8 md:p-16">
+            <div className="flex flex-col items-center text-center space-y-4 mt-12 md:mt-4">
+                 <div className="flex items-center gap-4 opacity-100">
+                    <div className="h-[2px] w-8 bg-black"></div>
+                    <span className="text-xs font-black tracking-[0.4em] text-black uppercase bg-white px-2 py-1 border-2 border-black">Interactive Showroom</span>
+                    <div className="h-[2px] w-8 bg-black"></div>
+                </div>
+                <h2 className="text-5xl md:text-7xl font-black tracking-tighter text-white drop-shadow-[4px_4px_0_#000000]" style={{ WebkitTextStroke: '2px black' }}>
+                    SELECTED WORKS
+                </h2>
+                <p className="max-w-md text-xs md:text-sm font-bold text-black leading-relaxed bg-white/80 p-2 rounded border-2 border-black/10">
+                    Un espace immersif mettant en avant mes projets. 
+                    Manipulez la scène, explorez les détails et découvrez mes expérimentations sous toutes leurs formes.
+                </p>
+            </div>
+            
+             <div className="flex justify-between items-end">
+                <div className="flex flex-col gap-2 text-[10px] font-black text-black tracking-widest uppercase bg-white p-2 border-2 border-black pointer-events-auto">
+                    <div className="flex items-center gap-2">
+                        <span className="w-2 h-2 rounded-full bg-black"></span>
+                        <span>Drag to Rotate</span>
+                    </div>
+                    <div className="flex items-center gap-2">
+                        <span className="w-2 h-2 rounded-full bg-black border border-white"></span>
+                        <span>Click to Expand</span>
+                    </div>
+                </div>
+
+                <div className="hidden md:block text-right text-[10px] font-black text-black uppercase bg-white p-2 border-2 border-black">
+                    Rendered in WebGL<br/>
+                    Powered by AI
+                </div>
+            </div>
          </div>
       </section>
 
@@ -549,7 +601,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onEnter }) => {
           </div>
           
           <div className="max-w-7xl mx-auto mt-20 pt-8 border-t-2 border-gray-800 flex flex-col md:flex-row justify-between items-center text-xs font-bold text-gray-500 relative z-40 uppercase tracking-wider">
-              <p>© 2025 PulseAnim. All rights reserved.</p>
+              <p>© 2025 Jules Milard. All rights reserved.</p>
               <p>Designed with <span className="text-white">♥</span> & Pixel Dust</p>
           </div>
       </footer>

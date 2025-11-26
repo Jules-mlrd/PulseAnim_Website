@@ -229,6 +229,7 @@ const InfiniteMenu: React.FC<InfiniteMenuProps> = ({ items }) => {
   return (
     <div className="relative w-full h-full bg-transparent overflow-hidden">
         
+        {/* Updated internal overlay to match main page or can be kept minimal/removed if parent handles it */}
         <div className="absolute top-0 left-0 w-full h-full pointer-events-none z-10 flex flex-col justify-between p-8 md:p-16">
             
             <div className="flex flex-col items-center text-center space-y-4 mt-4">
@@ -241,8 +242,8 @@ const InfiniteMenu: React.FC<InfiniteMenuProps> = ({ items }) => {
                     SELECTED WORKS
                 </h2>
                 <p className="max-w-md text-xs md:text-sm font-bold text-black leading-relaxed bg-white/80 p-2 rounded border-2 border-black/10">
-                    Une collection immersive de nos réalisations digitales. 
-                    Manipulez l'espace pour explorer chaque projet sous tous ses angles.
+                    Un espace immersif mettant en avant mes projets. 
+                    Manipulez la scène, explorez les détails et découvrez mes expérimentations sous toutes leurs formes.
                 </p>
             </div>
 
@@ -260,7 +261,7 @@ const InfiniteMenu: React.FC<InfiniteMenuProps> = ({ items }) => {
 
                 <div className="hidden md:block text-right text-[10px] font-black text-black uppercase bg-white p-2 border-2 border-black">
                     Rendered in WebGL<br/>
-                    Gemini AI Powered
+                    Powered by AI
                 </div>
             </div>
         </div>

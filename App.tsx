@@ -1,5 +1,5 @@
 import React from 'react';
-import { LandingPage } from './components/UI/LandingPage';
+import { LandingPage } from './components/Landing/LandingPage';
 
 const App: React.FC = () => {
   return (

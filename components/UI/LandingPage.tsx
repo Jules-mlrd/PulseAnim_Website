@@ -1,14 +1,9 @@
-
 import React, { useEffect, useRef, useState, ReactNode, useMemo } from 'react';
 import { ArrowRight, ArrowUpRight, Mail, Music, Globe, Monitor, ChevronDown, ArrowDownRight, Layers, Cpu, Code, Zap } from 'lucide-react';
 import InfiniteMenu from './InfiniteMenu';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { MeshTransmissionMaterial, Float, Environment, PerspectiveCamera, MeshDistortMaterial, Sparkles } from '@react-three/drei';
 import * as THREE from 'three';
-
-interface LandingPageProps {
-  onEnter: () => void;
-}
 
 const menuItems = [
   {
@@ -34,6 +29,30 @@ const menuItems = [
     link: '#',
     title: 'Gen AI',
     description: 'Intégration LLM & outils créatifs intelligents'
+  },
+  {
+    image: 'https://picsum.photos/301/301?grayscale',
+    link: '#',
+    title: 'PulseAnim',
+    description: 'Réactivité Audio Avancée'
+  },
+  {
+    image: 'https://picsum.photos/401/401?grayscale',
+    link: '#',
+    title: 'Fluid Sim',
+    description: 'Simulation Physique en Temps Réel'
+  },
+  {
+    image: 'https://picsum.photos/501/501?grayscale',
+    link: '#',
+    title: 'Dashboard',
+    description: 'Data Visualization Interactive'
+  },
+  {
+    image: 'https://picsum.photos/601/601?grayscale',
+    link: '#',
+    title: 'Neural Net',
+    description: 'Visualisation de Réseaux'
   }
 ];
 
@@ -80,8 +99,10 @@ const ArtisticBackground: React.FC<{ scrollRef: React.MutableRefObject<number> }
   const smoothScroll = useRef(0);
 
   useFrame((state, delta) => {
-    // Smooth dampening for scroll value
-    smoothScroll.current = THREE.MathUtils.damp(smoothScroll.current, scrollRef.current, 4, delta);
+    // Manual dampening instead of MathUtils.damp to avoid potential errors
+    const dampSpeed = 4 * delta;
+    smoothScroll.current = THREE.MathUtils.lerp(smoothScroll.current, scrollRef.current, dampSpeed);
+    
     const scroll = smoothScroll.current;
     const t = state.clock.elapsedTime;
 
@@ -180,12 +201,11 @@ const ArtisticBackground: React.FC<{ scrollRef: React.MutableRefObject<number> }
             </mesh>
 
             <mesh ref={ring2Ref}>
-                {/* High segment count for smoother geometry */}
-                <torusGeometry args={[3.8, 0.8, 128, 256]} />
+                <torusGeometry args={[3.8, 0.8, 64, 128]} />
                 <MeshTransmissionMaterial 
                     backside
-                    samples={16}
-                    resolution={1024}
+                    samples={4} 
+                    resolution={512}
                     thickness={3}
                     chromaticAberration={0.06} 
                     anisotropy={0.1}
@@ -200,7 +220,7 @@ const ArtisticBackground: React.FC<{ scrollRef: React.MutableRefObject<number> }
             </mesh>
             
             <mesh ref={ring3Ref}>
-                <torusKnotGeometry args={[5.5, 0.08, 200, 32, 2, 3]} />
+                <torusKnotGeometry args={[5.5, 0.08, 128, 16, 2, 3]} />
                 <meshStandardMaterial 
                     color="#e4e4e7" 
                     wireframe 
@@ -216,7 +236,7 @@ const ArtisticBackground: React.FC<{ scrollRef: React.MutableRefObject<number> }
   );
 };
 
-// Custom SVG Icons
+// Custom Icons
 const PixelIcon = ({ d, className }: { d: string, className?: string }) => (
   <svg viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" strokeWidth="1.5" strokeLinecap="square" strokeLinejoin="miter" className={className} xmlns="http://www.w3.org/2000/svg">
     <path d={d} />
@@ -235,13 +255,20 @@ const PlantIcon = ({ className }: { className?: string }) => (
    <PixelIcon d="M11 22H13V18H18V16H14V12H18V6H12V4H14V2H10V4H12V10H8V8H4V14H8V18H11V22Z" className={className} />
 );
 
-export const LandingPage: React.FC<LandingPageProps> = ({ onEnter }) => {
+export const LandingPage: React.FC = () => {
   const titleRef = useRef<HTMLDivElement>(null);
   const scrollRef = useRef<number>(0);
 
   const handleScroll = (e: React.UIEvent<HTMLDivElement>) => {
     const { scrollTop, scrollHeight, clientHeight } = e.currentTarget;
     scrollRef.current = scrollTop / (scrollHeight - clientHeight);
+  };
+
+  const scrollToSection = (id: string) => {
+    const element = document.getElementById(id);
+    if (element) {
+      element.scrollIntoView({ behavior: 'smooth' });
+    }
   };
 
   useEffect(() => {
@@ -265,7 +292,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onEnter }) => {
   }, []);
 
   return (
-    <div className="absolute inset-0 z-50 overflow-y-auto overflow-x-hidden font-sans selection:bg-black selection:text-white scroll-smooth custom-scrollbar bg-[#ffffff]" onScroll={handleScroll}>
+    <div className="absolute inset-0 z-50 overflow-y-auto overflow-x-hidden font-sans selection:bg-black selection:text-white scroll-smooth custom-scrollbar bg-transparent" onScroll={handleScroll}>
       
       <style>{`
         @keyframes float-gentle {
@@ -276,7 +303,6 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onEnter }) => {
             animation: float-gentle 8s ease-in-out infinite;
         }
         
-        /* Large Headings (Sections) */
         .retro-heading {
             color: #FFFFFF;
             -webkit-text-stroke: 2px #000000;
@@ -285,27 +311,15 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onEnter }) => {
             font-weight: 900;
         }
         
-        /* Main Title Style */
         .retro-title {
             color: #FFFFFF;
             -webkit-text-stroke: 3px #000000;
             paint-order: stroke fill;
             filter: drop-shadow(8px 8px 0px #000000);
             font-weight: 900;
-            font-family: 'Syne', sans-serif;
+            font-family: 'Montserrat', sans-serif;
         }
         
-        /* Medium Text (Titles of cards) */
-        .retro-text-md {
-            color: #FFFFFF;
-            -webkit-text-stroke: 1.5px #000000;
-            paint-order: stroke fill;
-            filter: drop-shadow(3px 3px 0px #000000);
-            font-weight: 900;
-            letter-spacing: 0.05em;
-        }
-
-        /* Small UI Text (Nav, Labels, Buttons) */
         .retro-text-sm {
             color: #FFFFFF;
             -webkit-text-stroke: 1px #000000;
@@ -319,7 +333,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onEnter }) => {
 
       {/* --- BACKGROUND CANVAS --- */}
       <div className="fixed inset-0 z-0 pointer-events-none">
-          <Canvas gl={{ antialias: true, alpha: true }}>
+          <Canvas gl={{ antialias: true, alpha: true, powerPreference: "high-performance" }}>
               <PerspectiveCamera makeDefault position={[0, 0, 10]} fov={50} />
               
               <ambientLight intensity={0.4} />
@@ -335,30 +349,32 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onEnter }) => {
 
       {/* --- HEADER --- */}
       <header className="fixed top-0 left-0 w-full p-6 md:px-12 flex justify-between items-center z-50 mix-blend-normal pointer-events-auto md:pointer-events-none">
-         {/* Logo */}
-         <div className="pointer-events-auto w-12 h-12 bg-[#000000] text-white flex items-center justify-center font-black text-lg border-2 border-transparent hover:scale-105 transition-transform cursor-pointer shadow-[4px_4px_0px_rgba(255,255,255,0.5)] font-display">
+         <div onClick={() => scrollToSection('home')} className="pointer-events-auto w-12 h-12 bg-[#000000] text-white flex items-center justify-center font-black text-lg border-2 border-transparent hover:scale-105 transition-transform cursor-pointer shadow-[4px_4px_0px_rgba(255,255,255,0.5)] font-display">
             PA
          </div>
 
-         {/* Nav */}
          <nav className="hidden md:flex items-center gap-8 pointer-events-auto bg-[#000000] px-8 py-3 border-2 border-[#ffffff] shadow-[4px_4px_0_#000000]">
-            {['About', 'Archive', 'Speaking', 'Blogs'].map((item) => (
-                <button key={item} className="text-white hover:text-gray-300 transition-colors font-bold text-xs uppercase tracking-widest">
-                    {item}
-                </button>
-            ))}
-            <button className="bg-white text-black px-4 py-1 font-black text-xs uppercase tracking-widest hover:bg-gray-200">
+            <button onClick={() => scrollToSection('about')} className="text-white hover:text-gray-300 transition-colors font-bold text-xs uppercase tracking-widest">
+                About
+            </button>
+            <button onClick={() => scrollToSection('works')} className="text-white hover:text-gray-300 transition-colors font-bold text-xs uppercase tracking-widest">
+                Work
+            </button>
+            <button onClick={() => scrollToSection('method')} className="text-white hover:text-gray-300 transition-colors font-bold text-xs uppercase tracking-widest">
+                Skills
+            </button>
+            <button onClick={() => scrollToSection('contact')} className="bg-white text-black px-4 py-1 font-black text-xs uppercase tracking-widest hover:bg-gray-200">
                 Contact
             </button>
          </nav>
          
-         <button className="pointer-events-auto md:hidden font-black uppercase bg-[#000000] text-white px-4 py-2 border-2 border-white shadow-[4px_4px_0_#000000]">
-            Menu
+         <button onClick={() => scrollToSection('contact')} className="pointer-events-auto md:hidden font-black uppercase bg-[#000000] text-white px-4 py-2 border-2 border-white shadow-[4px_4px_0_#000000]">
+            Contact
          </button>
       </header>
 
       {/* --- HERO SECTION --- */}
-      <section className="relative min-h-screen flex flex-col justify-start pt-20 md:pt-28 items-center overflow-hidden z-10 bg-transparent">
+      <section id="home" className="relative min-h-screen flex flex-col justify-start pt-20 md:pt-28 items-center overflow-hidden z-10 bg-transparent">
          
          <div className="relative z-40 text-center w-full max-w-[1400px] mx-auto px-4">
             <ScrollReveal>
@@ -374,10 +390,8 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onEnter }) => {
 
             <ScrollReveal delay={100}>
                 <div className="relative flex flex-col items-center justify-center py-0 md:py-4">
-                    
                     <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[60%] h-[60%] bg-[#E5E7EB] opacity-30 blur-[80px] rounded-full pointer-events-none"></div>
 
-                    {/* Static Retro Title */}
                     <div 
                         ref={titleRef}
                         className="relative z-10 flex flex-col items-center justify-center transition-transform duration-100 ease-out will-change-transform cursor-default"
@@ -391,7 +405,6 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onEnter }) => {
                         </h1>
                     </div>
                     
-                    {/* Tag */}
                     <div className="absolute right-[5%] top-[0%] md:right-[15%] md:top-[0%] rotate-[12deg] bg-[#000000] px-4 py-2 border-2 border-[#ffffff] shadow-[4px_4px_0_#ffffff] pointer-events-none z-30 font-display animate-float-gentle" style={{ animationDelay: '1s' }}>
                         <span className="text-white font-black text-xs uppercase tracking-widest">EST. 2025</span>
                     </div>
@@ -409,7 +422,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onEnter }) => {
             <ScrollReveal delay={300}>
                 <div className="mt-12 flex flex-col md:flex-row items-center justify-center gap-6 relative z-40">
                      <button 
-                        onClick={onEnter}
+                        onClick={() => scrollToSection('works')}
                         className="group relative px-8 py-4 bg-[#000000] text-white border-2 border-[#000000] shadow-[6px_6px_0_#ffffff] hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-[4px_4px_0_#ffffff] active:translate-x-[6px] active:translate-y-[6px] active:shadow-none transition-all font-display"
                     >
                         <div className="flex items-center gap-3 font-bold tracking-widest uppercase text-sm">
@@ -418,7 +431,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onEnter }) => {
                         </div>
                     </button>
                     
-                    <button className="px-8 py-4 bg-white text-black border-2 border-black shadow-[6px_6px_0_#000000] hover:shadow-[6px_6px_0_#333333] hover:-translate-y-1 transition-all font-bold uppercase text-sm tracking-widest font-display">
+                    <button onClick={() => scrollToSection('contact')} className="px-8 py-4 bg-white text-black border-2 border-black shadow-[6px_6px_0_#000000] hover:shadow-[6px_6px_0_#333333] hover:-translate-y-1 transition-all font-bold uppercase text-sm tracking-widest font-display">
                         Get in Touch
                     </button>
                 </div>
@@ -432,9 +445,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onEnter }) => {
       </section>
 
       {/* --- MANIFESTO SECTION --- */}
-      <section className="py-24 px-6 md:px-24 relative z-10 bg-transparent">
-         {/* Icon removed as requested */}
-
+      <section id="about" className="py-24 px-6 md:px-24 relative z-10 bg-transparent">
          <div className="max-w-6xl mx-auto flex flex-col items-center text-center gap-16">
              <ScrollReveal>
                  <div className="relative font-display z-40">
@@ -471,8 +482,8 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onEnter }) => {
          </div>
       </section>
 
-      {/* --- WORKFLOW & SKILLS SECTION (Replaces Selected Works) --- */}
-      <section className="py-32 px-6 md:px-24 bg-transparent relative overflow-hidden z-10">
+      {/* --- WORKFLOW & SKILLS SECTION --- */}
+      <section id="method" className="py-32 px-6 md:px-24 bg-transparent relative overflow-hidden z-10">
           <div className="max-w-6xl mx-auto relative z-40">
               <ScrollReveal>
                   <div className="flex items-center justify-between mb-20 font-display">
@@ -505,7 +516,6 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onEnter }) => {
                   ))}
               </div>
 
-              {/* Skills Ticker or Grid */}
               <ScrollReveal delay={400}>
                 <div className="border-t-4 border-black pt-12">
                      <h3 className="text-xl font-black uppercase mb-8 tracking-widest">Tech Stack</h3>
@@ -522,24 +532,17 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onEnter }) => {
       </section>
 
       {/* --- INFINITE MENU SECTION --- */}
-      <section className="relative min-h-[130vh] w-full bg-white/40 backdrop-blur-md overflow-hidden z-10 border-t-4 border-black">
-         
-         {/* 3D Menu - Full Screen */}
+      <section id="works" className="relative min-h-[130vh] w-full bg-white/40 backdrop-blur-md overflow-hidden z-10 border-t-4 border-black">
          <div className="absolute inset-0 z-0">
             <InfiniteMenu items={menuItems} />
          </div>
          
-         {/* UI Overlay - Pointer Events None container, Auto children */}
          <div className="absolute inset-0 z-40 pointer-events-none flex flex-col justify-between p-6 md:p-12">
-            
-            {/* Top Bar */}
             <div className="flex justify-between items-start">
-                 {/* Top Left Tag */}
                  <div className="bg-white px-4 py-2 border-2 border-black shadow-[4px_4px_0_#000000] text-black text-xs font-black uppercase tracking-widest pointer-events-auto">
                     Featured Work • Drag to Explore
                  </div>
 
-                 {/* Top Right Title Area */}
                  <div className="flex flex-col items-end text-right">
                     <div className="flex items-center gap-4 mb-2">
                         <div className="h-[2px] w-12 bg-black"></div>
@@ -553,10 +556,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onEnter }) => {
                  </div>
             </div>
 
-            {/* Bottom Bar */}
             <div className="flex flex-col md:flex-row justify-between items-end gap-8">
-                
-                {/* Bottom Left Description */}
                 <div className="max-w-md bg-white p-6 border-2 border-black shadow-[8px_8px_0_#000000] pointer-events-auto">
                     <h3 className="font-black text-xl uppercase mb-3 border-b-2 border-black pb-2">Overview</h3>
                     <p className="text-sm font-bold text-gray-800 leading-relaxed">
@@ -565,7 +565,6 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onEnter }) => {
                     </p>
                 </div>
 
-                {/* Bottom Right Interaction & Tech Info */}
                 <div className="flex flex-col items-end gap-4">
                      <div className="flex flex-col gap-2 text-[10px] font-black text-black tracking-widest uppercase bg-white p-3 border-2 border-black shadow-[4px_4px_0_#000000]">
                         <div className="flex items-center gap-2">
@@ -587,7 +586,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onEnter }) => {
       </section>
 
       {/* --- FOOTER --- */}
-      <footer className="bg-[#000000] text-white py-20 px-6 md:px-12 relative z-20 border-t-8 border-white">
+      <footer id="contact" className="bg-[#000000] text-white py-20 px-6 md:px-12 relative z-20 border-t-8 border-white">
           <div className="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-start gap-12 relative z-40">
               <div className="space-y-6">
                   <h2 className="retro-heading text-4xl md:text-5xl font-black uppercase leading-none font-display">
@@ -608,9 +607,9 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onEnter }) => {
                   </div>
                   <div className="space-y-4">
                       <h4 className="retro-text-sm text-lg border-b-2 border-white pb-2 inline-block">Sitemap</h4>
-                      <a href="#" className="block font-bold hover:text-gray-300 transition-colors">Home</a>
-                      <a href="#" className="block font-bold hover:text-gray-300 transition-colors">Work</a>
-                      <a href="#" className="block font-bold hover:text-gray-300 transition-colors">Lab</a>
+                      <a onClick={() => scrollToSection('home')} className="block font-bold hover:text-gray-300 transition-colors cursor-pointer">Home</a>
+                      <a onClick={() => scrollToSection('works')} className="block font-bold hover:text-gray-300 transition-colors cursor-pointer">Work</a>
+                      <a onClick={() => scrollToSection('about')} className="block font-bold hover:text-gray-300 transition-colors cursor-pointer">Lab</a>
                   </div>
               </div>
           </div>

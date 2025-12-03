@@ -1,7 +1,5 @@
 {
-  "name": "PulseAnim - Visualiseur Audio",
-  "description": "Une expérience audiovisuelle immersive et réactive générée par IA. Animations 3D, particules et effets visuels synchronisés avec votre musique ou votre microphone.",
-  "requestFramePermissions": [
-    "microphone"
-  ]
+  "name": "Jules Milard - Portfolio",
+  "description": "Portfolio de Jules Milard, Creative Developer et ingénieur en transformation digitale.",
+  "requestFramePermissions": []
 }

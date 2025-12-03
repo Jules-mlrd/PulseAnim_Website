@@ -1,4 +1,3 @@
-
 import React, { useRef, useState, useMemo } from 'react';
 import { Canvas, useFrame } from '@react-three/fiber';
 import { Image, Html, Float, Sparkles, Environment, MeshTransmissionMaterial, PerspectiveCamera, OrbitControls } from '@react-three/drei';
@@ -165,14 +164,35 @@ const MenuCrystal: React.FC<{ items: MenuItem[], onHover: (status: boolean) => v
     });
   }, [populatedItems]);
 
-  useFrame((state) => {
+  useFrame((state, delta) => {
+      const t = state.clock.elapsedTime;
+      
       if (coreRef.current) {
-          const t = state.clock.elapsedTime;
           const pulse = 1 + Math.sin(t * 1.5) * 0.02;
           coreRef.current.scale.set(pulse, pulse, pulse);
-          if (crystalRef.current) {
-             crystalRef.current.rotation.y = Math.sin(t * 0.1) * 0.1;
-          }
+      }
+
+      if (crystalRef.current) {
+         // Mouse Parallax Logic
+         const mouseX = state.mouse.x; 
+         const mouseY = state.mouse.y;
+
+         const targetRotationX = -mouseY * 0.3; // Tilt X based on mouse Y
+         const targetRotationY = mouseX * 0.3;  // Tilt Y based on mouse X
+
+         const ambientRotation = Math.sin(t * 0.1) * 0.1;
+
+         // Smooth interpolation to target rotation
+         crystalRef.current.rotation.x = THREE.MathUtils.lerp(
+             crystalRef.current.rotation.x, 
+             targetRotationX, 
+             delta * 2.5
+         );
+         crystalRef.current.rotation.y = THREE.MathUtils.lerp(
+             crystalRef.current.rotation.y, 
+             targetRotationY + ambientRotation, 
+             delta * 2.5
+         );
       }
   });
 

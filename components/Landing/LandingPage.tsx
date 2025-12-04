@@ -74,7 +74,7 @@ export const LandingPage: React.FC = () => {
                     <pointLight position={[-10, -10, -10]} intensity={5} color="#9ca3af" />
                     <pointLight position={[0, 0, 5]} intensity={3} color="#f3f4f6" distance={10} />
 
-                    <Environment preset="studio" blur={1} />
+                    <Environment files="/assets/images/vertopal.com_Gemini_Generated_Image_eiptpueiptpueipt.hdr" blur={1} />
 
                     <ArtisticBackground scrollRef={scrollRef} />
                 </Canvas>

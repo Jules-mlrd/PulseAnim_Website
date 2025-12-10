@@ -120,16 +120,19 @@ export const ArtisticBackground: React.FC<{ scrollRef: React.MutableRefObject<nu
                     <torusGeometry args={[3.8, 0.8, 64, 128]} />
                     <MeshTransmissionMaterial
                         backside
-                        samples={4}
-                        resolution={512}
-                        thickness={3}
-                        chromaticAberration={0.06}
-                        anisotropy={0.1}
-                        distortion={0.0}
-                        distortionScale={0.0}
-                        temporalDistortion={0.0}
-                        iridescence={0.0}
-                        roughness={0.0}
+                        samples={8}
+                        resolution={1024}
+                        distortion={0.2}
+                        distortionScale={0.3}
+                        temporalDistortion={0.1}
+                        iridescence={1}
+                        iridescenceIOR={1.2}
+                        transmission={1}
+                        roughness={0}
+                        thickness={3.0}
+                        chromaticAberration={0.5}
+                        anisotropy={0.5}
+                        envMapIntensity={3}
                         color="#ffffff"
                         toneMapped={false}
                     />

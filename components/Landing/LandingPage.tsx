@@ -8,6 +8,7 @@ import { About } from './sections/About';
 import { Method } from './sections/Method';
 import { Works } from './sections/Works';
 import { Footer } from './sections/Footer';
+import { LoadingScreen } from '../UI/LoadingScreen';
 
 export const LandingPage: React.FC = () => {
     const scrollRef = useRef<number>(0);
@@ -64,17 +65,22 @@ export const LandingPage: React.FC = () => {
         }
       `}</style>
 
+
+            <LoadingScreen />
+
             {/* --- BACKGROUND CANVAS --- */}
             <div className="fixed inset-0 z-0 pointer-events-none">
                 <Canvas gl={{ antialias: true, alpha: true, powerPreference: "high-performance" }}>
                     <PerspectiveCamera makeDefault position={[0, 0, 10]} fov={50} />
 
-                    <ambientLight intensity={0.4} />
-                    <spotLight position={[10, 10, 10]} angle={0.2} penumbra={1} intensity={150} color="#e5e7eb" castShadow />
-                    <pointLight position={[-10, -10, -10]} intensity={5} color="#9ca3af" />
-                    <pointLight position={[0, 0, 5]} intensity={3} color="#f3f4f6" distance={10} />
+                    <ambientLight intensity={2} />
+                    <spotLight position={[10, 10, 10]} angle={0.2} penumbra={1} intensity={300} color="#ffffff" castShadow />
+                    {/* Rim Light */}
+                    <spotLight position={[-5, 5, -5]} angle={0.5} penumbra={1} intensity={200} color="#ffffff" />
+                    <pointLight position={[-10, -10, -10]} intensity={15} color="#ffffff" />
+                    <pointLight position={[0, 0, 5]} intensity={10} color="#ffffff" distance={20} />
 
-                    <Environment files="/assets/images/vertopal.com_Gemini_Generated_Image_eiptpueiptpueipt.hdr" blur={1} />
+                    <Environment files="/assets/images/vertopal.com_unnamed.hdr" blur={1} />
 
                     <ArtisticBackground scrollRef={scrollRef} />
                 </Canvas>
